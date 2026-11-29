@@ -1,0 +1,88 @@
+---
+/**
+ * E · The reset — warm umber. Centred roman serif headline, sauna + plunge at native size,
+ * the R250 add-on ONCE, link to /recovery. Slower, quieter. No medical claims.
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { recoveryFacilities } from '../../data/recovery';
+import { recoveryAddOn } from '../../data/membership';
+import { formatRand } from '../../lib/format';
+
+const numerals = ['i.', 'ii.'];
+---
+<section class="section section--slow ground--umber grain reset" aria-labelledby="reset-title">
+  <div class="wrap">
+    <Datum n={5} label="The reset" total={9} tone="ember" />
+    <header class="reset__head">
+      <h2 class="t-serif-display reset__title" id="reset-title" data-reveal>The power<br />of stillness.</h2>
+      <p class="t-serif t-serif--md reset__serif" data-reveal data-reveal-delay="1">Recovery has its own strength.</p>
+      <p class="reset__copy" data-reveal data-reveal-delay="2">After the floor, a quieter room. Warm timber, low amber light, then the cold. The Recovery Zone is part of the Warehouse, not an afterthought.</p>
+    </header>
+
+    <div class="grid reset__plates">
+      <div class="reset__sauna">
+        <Plate
+          photo={photos.saunaMembers}
+          ratio="4/5"
+          n={14}
+          caption="Far-infrared sauna"
+          sizes="(min-width: 1024px) 52vw, 100vw"
+          frame
+          lamp
+          reveal
+        />
+      </div>
+      <div class="reset__plunge">
+        <Plate photo={photos.plungeEmpty} ratio="4/5" n={15} caption="Cold plunge, against the brick" sizes="(min-width: 1024px) 26vw, 70vw" reveal />
+      </div>
+      <div class="reset__info">
+        <ol class="reset__list">
+          {recoveryFacilities.map((f, i) => (
+            <li>
+              <span class="reset__num" aria-hidden="true">{numerals[i]}</span>
+              <span><b>{f.name}</b>{f.description}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="reset__price">
+          <span class="t-label">Recovery Zone access</span>
+          <span class="t-price t-price--lg t-price--ember">{formatRand(recoveryAddOn.price.amount)}</span>
+          <span class="t-price-unit reset__per">{recoveryAddOn.price.per} · {recoveryAddOn.terms}</span>
+        </p>
+        <a class="btn btn--secondary" href="/recovery"><span>Explore Recovery</span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reset__head { text-align: center; max-width: 54rem; margin: 0 auto clamp(4rem, 8vw, 7.5rem); }
+  .reset__title { color: var(--color-limestone); }
+  .reset__serif { margin: 1.5rem 0 2rem; }
+  .reset__copy { margin: 0 auto; max-width: 30rem; color: var(--text-secondary); line-height: 1.85; }
+
+  .reset__plates { row-gap: 3rem; }
+  .reset__plunge { width: 72%; margin-left: auto; }
+  .reset__info { margin-top: 1rem; }
+  .reset__list { border-top: 1px solid var(--rule); }
+  .reset__list li { display: flex; gap: 1.5rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); color: var(--text-secondary); font-size: 0.9375rem; }
+  .reset__list b { display: block; color: var(--text-primary); font-weight: 600; font-size: 1.0625rem; margin-bottom: 0.2rem; }
+  .reset__num { min-width: 1.75rem; font-family: var(--font-editorial); font-style: italic; font-size: 1.25rem; line-height: 1.3; color: var(--color-ember); }
+  .reset__price { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 1.25rem; margin: 2.5rem 0 2rem; }
+  .reset__price .t-label { grid-column: 1 / -1; color: var(--text-secondary); margin-bottom: 0.75rem; }
+  .reset__per { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.3; padding-bottom: 0.3rem; }
+
+  @media (min-width: 768px) {
+    .reset__sauna { grid-column: 1 / 6; }
+    .reset__plunge { grid-column: 6 / -1; width: auto; margin: 10rem 0 0; }
+    .reset__info { grid-column: 2 / 8; }
+  }
+  @media (min-width: 1024px) {
+    .reset__plates { row-gap: 4rem; }
+    .reset__sauna { grid-column: 1 / 8; grid-row: 1 / 3; }
+    .reset__plunge { grid-column: 9 / 12; grid-row: 1; margin: 0; }
+    .reset__info { grid-column: 9 / 13; grid-row: 2; margin: 0; align-self: end; }
+  }
+</style>

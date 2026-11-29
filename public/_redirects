@@ -1,0 +1,12 @@
+# Old static-site URLs -> new routes (permanent). Served by Workers static assets before any HTML handling.
+# Journal slugs = file names in src/content/journal (cold-plunge, nutrition, pilates).
+/index.html              /                      301
+/classes.html            /training              301
+/membership.html         /membership            301
+/levelup.html            /training#events       301
+/blog.html               /journal               301
+/blog-cold-plunge.html   /journal/cold-plunge   301
+/blog-nutrition.html     /journal/nutrition     301
+/blog-pilates.html       /journal/pilates       301
+/contact.html            /contact               301
+/events                  /training#events       301

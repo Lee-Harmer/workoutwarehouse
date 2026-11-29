@@ -1,0 +1,191 @@
+---
+/**
+ * The weekly timetable — the only full timetable on the site (/training#timetable).
+ * ≥1200px: one real <table>, rows = start times, columns = Mon–Sun, ember marks for sessions,
+ *          opening hours under each day heading, Saturday "no classes" and Sunday "closed" spans.
+ * <1200px: the same data restructured as per-day ruled lists (no horizontal scrolling at 320).
+ * Every value comes from src/data/classes.ts and src/data/hours.ts.
+ */
+import { timetable, timetableDays, classById } from '../../data/classes';
+import { openingHours } from '../../data/hours';
+import type { Weekday } from '../../data/types';
+
+const days: { day: Weekday; label: string; long: string }[] = [
+  ...timetableDays,
+  { day: 'sun', label: 'Sun', long: 'Sunday' },
+];
+const hoursFor = (d: Weekday) => openingHours.find((p) => p.days.includes(d))!;
+const hoursText = (d: Weekday) => {
+  const h = hoursFor(d);
+  return h.opens ? `${h.opens}–${h.closes}` : 'Closed';
+};
+
+const starts = [...new Set(timetable.map((s) => s.start))].sort();
+const at = (d: Weekday, t: string) => timetable.filter((s) => s.day === d && s.start === t);
+const dayHasClasses = (d: Weekday) => timetable.some((s) => s.day === d);
+const byDay = (d: Weekday) =>
+  timetable.filter((s) => s.day === d).sort((a, b) => a.start.localeCompare(b.start));
+---
+<div class="tt">
+  <!-- Desktop: the drawing -->
+  <table class="tt__table">
+    <caption class="sr-only">
+      Weekly class timetable, Monday to Sunday. Times are 24-hour start times; Boxing also shows its end time.
+      Opening hours are listed under each day.
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" class="tt__corner"><span class="t-label">Start</span></th>
+        {days.map((d) => (
+          <th scope="col" class:list={['tt__day', { 'tt__day--quiet': !dayHasClasses(d.day) }]}>
+            <abbr class="tt__dayname" title={d.long}>{d.label}</abbr>
+            <span class="tt__hours t-num"><span class="sr-only">Open </span>{hoursText(d.day)}</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {starts.map((t, ri) => (
+        <tr>
+          <th scope="row" class="tt__time t-num"><time>{t}</time></th>
+          {days.map((d) => {
+            if (!dayHasClasses(d.day)) {
+              return ri === 0 ? (
+                <td rowspan={starts.length} class:list={['tt__span', { 'tt__span--closed': !hoursFor(d.day).opens }]}>
+                  <span>{hoursFor(d.day).opens ? 'No classes' : 'Closed'}</span>
+                  {hoursFor(d.day).opens && <span class="tt__spanhint">Gym open {hoursText(d.day)}</span>}
+                </td>
+              ) : null;
+            }
+            const list = at(d.day, t);
+            return list.length ? (
+              <td class="tt__cell">
+                <ul>
+                  {list.map((s) => (
+                    <li>
+                      <span class="tt__mark" aria-hidden="true"></span>
+                      <span class="tt__name">{classById(s.classId).name}</span>
+                      {s.end && <span class="tt__end t-num">to <time>{s.end}</time></span>}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            ) : (
+              <td class="tt__cell tt__cell--empty"><span class="sr-only">No class</span></td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <!-- Below 1024px: per-day lists -->
+  <div class="tt__days">
+    {days.map((d) => {
+      const list = byDay(d.day);
+      const h = hoursFor(d.day);
+      return (
+        <section class="tt__daycard" aria-labelledby={`tt-${d.day}`}>
+          <header class="tt__dayhead">
+            <h3 class="tt__daytitle" id={`tt-${d.day}`}>{d.long}</h3>
+            <span class="tt__dayhours t-num">{h.opens ? <><span class="sr-only">Open </span>{hoursText(d.day)}</> : 'Closed'}</span>
+          </header>
+          {list.length ? (
+            <ol class="tt__list">
+              {list.map((s) => (
+                <li>
+                  <span class="tt__ltime t-num">
+                    <time>{s.start}</time>{s.end && <>–<time>{s.end}</time></>}
+                  </span>
+                  <span class="tt__lname"><span class="tt__mark" aria-hidden="true"></span>{classById(s.classId).name}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="tt__none">{h.opens ? 'No classes. The gym is open.' : 'The club is closed.'}</p>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .tt { --mark: var(--color-ember); }
+  .tt__mark {
+    display: inline-block; flex: none; width: 7px; height: 7px; margin-right: 0.6rem;
+    background: var(--mark); transform: translateY(-0.1em);
+  }
+
+  /* ---------- Table (≥1024) ---------- */
+  .tt__table { display: none; width: 100%; table-layout: fixed; }
+  @media (min-width: 1200px) {
+    .tt__table { display: table; }
+    .tt .tt__days { display: none; }
+  }
+  .tt__table th, .tt__table td { text-align: left; vertical-align: top; }
+  .tt__corner { width: 7.5rem; padding: 0 0 1.25rem; vertical-align: bottom; color: var(--fg-muted); font-weight: inherit; }
+  .tt__day {
+    padding: 0 1rem 1.25rem; border-left: 1px solid var(--rule); vertical-align: bottom;
+    font-weight: inherit;
+  }
+  .tt__dayname {
+    display: block; font-family: var(--font-display); font-weight: 760; font-stretch: 76%;
+    text-transform: uppercase; font-size: clamp(2rem, 2.8vw, 3.25rem); line-height: 0.9; letter-spacing: -0.01em;
+  }
+  .tt__hours {
+    display: block; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 2px solid var(--color-smoked-oak);
+    font-size: 0.8125rem; color: var(--fg-muted); letter-spacing: 0.02em;
+  }
+  .tt__day--quiet .tt__dayname { color: var(--fg-muted); }
+  .tt__day--quiet .tt__hours { border-top-color: var(--rule); }
+  th.tt__day:last-child .tt__hours { border-top-style: dashed; }
+
+  .tt__table tbody tr { border-top: 1px solid var(--rule); }
+  .tt__table tbody tr:last-child { border-bottom: 1px solid var(--rule-strong); }
+  .tt__table thead tr { border-bottom: 1px solid var(--rule-strong); }
+  .tt__time {
+    padding: 1.35rem 0; font-family: var(--font-display); font-weight: 700; font-stretch: 84%;
+    font-size: 1.5rem; line-height: 1; color: var(--accent-text);
+  }
+  .tt__cell { padding: 1.35rem 1rem; border-left: 1px solid var(--rule); min-height: 5rem; }
+  .tt__cell li { display: flex; flex-wrap: wrap; align-items: baseline; font-weight: 600; font-size: 0.9375rem; line-height: 1.3; }
+  .tt__cell li + li { margin-top: 0.6rem; }
+  .tt__end { flex-basis: 100%; padding-left: calc(7px + 0.6rem); color: var(--fg-muted); font-weight: 500; font-size: 0.8125rem; }
+  .tt__cell--empty { background:
+    linear-gradient(var(--rule), var(--rule)) center / 0.75rem 1px no-repeat; }
+  .tt__span {
+    border-left: 1px solid var(--rule); padding: 1.35rem 1rem; vertical-align: middle; text-align: center;
+    color: var(--fg-muted); font-size: 0.875rem; line-height: 1.4;
+    background: repeating-linear-gradient(135deg, transparent 0 11px, rgb(56 65 71 / 0.45) 11px 12px);
+  }
+  .tt__span > span { display: block; }
+  .tt__span > span:first-child {
+    font-family: var(--font-display); font-weight: 640; font-stretch: 118%; letter-spacing: 0.16em;
+    text-transform: uppercase; font-size: var(--type-label); color: var(--fg);
+  }
+  .tt__spanhint { margin-top: 0.5rem; }
+  .tt__span--closed { background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(56 65 71 / 0.55) 5px 6px); }
+
+  /* ---------- Per-day lists (<1024) ---------- */
+  .tt__days { display: grid; gap: 0; border-top: 1px solid var(--rule-strong); }
+  @media (min-width: 768px) and (max-width: 1199.98px) {
+    .tt__days { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); border-top: 0; }
+    .tt__daycard { border-top: 1px solid var(--rule-strong); }
+  }
+  .tt__daycard { padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--rule); }
+  .tt__dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .tt__daytitle {
+    font-family: var(--font-display); font-weight: 760; font-stretch: 78%; text-transform: uppercase;
+    font-size: 1.75rem; line-height: 1;
+  }
+  .tt__dayhours { font-size: 0.8125rem; color: var(--fg-muted); white-space: nowrap; padding-top: 0.25rem; border-top: 2px solid var(--color-smoked-oak); }
+  .tt__list li { display: grid; grid-template-columns: 6.75rem 1fr; gap: 0.75rem; padding: 0.55rem 0; border-top: 1px solid var(--rule); align-items: baseline; }
+  .tt__ltime { font-family: var(--font-display); font-weight: 700; font-stretch: 86%; font-size: 1.0625rem; color: var(--accent-text); white-space: nowrap; }
+  .tt__lname { display: flex; align-items: baseline; font-weight: 600; }
+  .tt__none { color: var(--fg-muted); font-size: 0.9375rem; margin: 0; }
+  @media (max-width: 359.98px) {
+    .tt__list li { grid-template-columns: 5.75rem 1fr; gap: 0.5rem; }
+    .tt__ltime { font-size: 1rem; }
+  }
+</style>

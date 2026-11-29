@@ -1,0 +1,44 @@
+---
+/**
+ * Analytics slot.
+ *
+ * 1. Cloudflare Web Analytics beacon — rendered ONLY when PUBLIC_CF_ANALYTICS_TOKEN is set. It is
+ *    cookieless and reports page views / Core Web Vitals only. It has NO custom-event API, so it
+ *    cannot count calls, emails or enquiries.
+ * 2. Conversion tracker (always present, ~0.6 KB, sends nothing by itself). Delegated clicks on
+ *    [data-track="call|email|whatsapp|directions|enquiry"] and a successful form submission
+ *    (window.wwTrack('enquiry_submit'), called by EnquiryForm only after { ok: true }) produce
+ *    { event, path, t } — the event name and page path only: no link targets, no form values, no IDs.
+ *    Each event is:
+ *      - appended to window.__wwEvents,
+ *      - dispatched as a `ww:track` CustomEvent on window,
+ *      - pushed to window.dataLayer as { event: 'ww_<name>', ww_path } IF a tag manager created it,
+ *      - sent with navigator.sendBeacon to PUBLIC_TRACK_ENDPOINT IF that is set (same-origin, or
+ *        add its origin to connect-src in public/_headers).
+ *    With neither a tag manager nor an endpoint configured, events never leave the browser.
+ */
+import { siteConfig } from '../config/site';
+const token = siteConfig.analyticsToken;
+const endpoint = siteConfig.trackEndpoint ?? '';
+---
+{token && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })}></script>}
+<script is:inline define:vars={{ endpoint }}>
+  (function () {
+    var ALLOWED = { call: 1, email: 1, whatsapp: 1, directions: 1, enquiry: 1, enquiry_submit: 1 };
+    var log = (window.__wwEvents = window.__wwEvents || []);
+    window.wwTrack = function (name) {
+      if (!ALLOWED[name]) return;
+      var detail = { event: name, path: location.pathname, t: Date.now() };
+      log.push(detail);
+      window.dispatchEvent(new CustomEvent('ww:track', { detail: detail }));
+      if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: 'ww_' + name, ww_path: detail.path });
+      if (endpoint && navigator.sendBeacon) {
+        try { navigator.sendBeacon(endpoint, new Blob([JSON.stringify(detail)], { type: 'application/json' })); } catch (e) {}
+      }
+    };
+    document.addEventListener('click', function (e) {
+      var el = e.target instanceof Element ? e.target.closest('[data-track]') : null;
+      if (el) window.wwTrack(el.getAttribute('data-track'));
+    }, { capture: true, passive: true });
+  })();
+</script>

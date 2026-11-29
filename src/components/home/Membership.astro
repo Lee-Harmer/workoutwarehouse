@@ -1,0 +1,147 @@
+---
+/**
+ * G · Membership — Forged Black. Opens on the R550 figure (no box, no badge chip), then a ruled
+ * rate sheet (student, joining fee, bundles, passes) beside the enquiry form (#enquire).
+ * Full detail lives on /membership. The Recovery add-on is NOT repeated here (it appears once, in the Reset).
+ */
+import Datum from '../Datum.astro';
+import EnquiryForm from '../EnquiryForm.astro';
+import { monthlyPlans, joiningFee, passes, bundles, bundleTerms, monthlyIncludes, joinCopy } from '../../data/membership';
+import { phone, email, telHref, mailHref } from '../../data/contact';
+import { formatRand } from '../../lib/format';
+
+const [standard, ...otherPlans] = monthlyPlans;
+---
+<section class="section ground--black member" aria-labelledby="member-title">
+  <div class="wrap">
+    <Datum n={7} label="Membership" total={9} />
+
+    <div class="grid member__open">
+      <div class="member__figure">
+        <p class="t-price t-price--xl t-price--oak member__price" data-reveal>{formatRand(standard!.price.amount)}</p>
+        <p class="member__plan">
+          <span class="t-label">Monthly · {standard!.name}</span>
+          <span class="t-price-unit">{standard!.price.per}</span>
+        </p>
+        <p class="member__note">{standard!.note}{standard!.badge && <span class="member__popular"> · {standard!.badge}</span>}</p>
+      </div>
+      <div class="member__intro">
+        <h2 class="t-h2 member__title" id="member-title">Make this your space.</h2>
+        <p class="t-lede">{monthlyIncludes}</p>
+        <p class="t-muted">{joinCopy.body}</p>
+      </div>
+    </div>
+
+    <ul class="member__line t-num" aria-label="Other monthly rates and fees">
+      {otherPlans.map((p) => (
+        <li>
+          <span class="member__line-name">Monthly · {p.name}</span>
+          <span class="t-price t-price--md">{formatRand(p.price.amount)}</span>
+          <span class="t-price-unit">{p.price.per} · {p.note}</span>
+        </li>
+      ))}
+      <li>
+        <span class="member__line-name">{joiningFee.name}</span>
+        <span class="t-price t-price--md">{formatRand(joiningFee.price.amount)}</span>
+        <span class="t-price-unit">{joiningFee.price.per}</span>
+      </li>
+    </ul>
+
+    <div class="grid member__grid">
+      <div class="rate">
+        <table class="rate__table t-num">
+          <caption class="t-label">Bundles — 3, 6 and 12 months</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Member type</span></th>
+              {bundleTerms.map((t) => <th scope="col"><span class="hide-mobile">{t.label}</span><span class="only-mobile">{t.months === 12 ? '1 yr' : `${t.months} mo`}</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {bundles.map((b) => (
+              <tr>
+                <th scope="row">{b.name}</th>
+                {bundleTerms.map((t) => <td><span class="t-price t-price--md">{formatRand(b.prices[t.months])}</span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h3 class="t-label rate__passes-title" id="passes-title">Passes &amp; once-off</h3>
+        <dl class="rate__passes t-num" aria-labelledby="passes-title">
+          {passes.map((p) => (
+            <div><dt>{p.name}</dt><dd><span class="t-price t-price--sm">{formatRand(p.price.amount)}</span> <span class="t-price-unit">{p.price.per}</span></dd></div>
+          ))}
+        </dl>
+
+        <a class="link-arrow rate__more" href="/membership"><span>Discover Membership</span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+
+      <div class="member__form" id="enquire">
+        <h3 class="t-h3 member__form-title" id="enquire-title">Enquire</h3>
+        <p class="t-muted member__form-intro">Tell us how to reach you and we’ll come back to you. Prefer to talk? Call <a class="link" href={telHref(phone)} data-track="call">{phone.display}</a> or email <a class="link" href={mailHref('Membership enquiry')} data-track="email">{email}</a>.</p>
+        <EnquiryForm labelledby="enquire-title" idPrefix="home" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .member__open { align-items: end; row-gap: 2.5rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .member__price { margin: 0 0 0 -0.04em; font-size: clamp(6rem, 25vw, 16rem); }
+  .member__plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; margin: 1.25rem 0 0.5rem; }
+  .member__plan .t-label { color: var(--text-secondary); }
+  .member__note { margin: 0; color: var(--text-primary); font-size: 0.9375rem; }
+  .member__popular { color: var(--color-smoked-oak); }
+  .member__title { margin-bottom: 1.5rem; }
+  .member__intro .t-lede { margin-bottom: 1rem; }
+
+  .member__line { border-top: 1px solid var(--color-limestone); }
+  .member__line li {
+    display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; align-items: baseline;
+    padding: 1rem 0; border-bottom: 1px solid var(--border-subtle);
+  }
+  .member__line-name { font-weight: 600; }
+  .member__line .t-price-unit { grid-column: 1 / -1; }
+
+  .member__grid { margin-top: clamp(3rem, 6vw, 5rem); row-gap: 4rem; }
+  .rate__table { width: 100%; table-layout: fixed; }
+  .rate__table caption { text-align: left; color: var(--text-secondary); padding-bottom: 1rem; }
+  .rate__table thead th {
+    text-align: right; padding-bottom: 0.85rem; border-bottom: 1px solid var(--color-limestone);
+    font-family: var(--font-display); font-weight: 640; font-stretch: 112%; font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-smoked-oak);
+  }
+  .rate__table thead th:first-child { width: 32%; }
+  .rate__table tbody tr { border-bottom: 1px solid var(--border-subtle); }
+  .rate__table tbody th { text-align: left; font-weight: 600; font-size: 0.9375rem; padding: 1rem 0; }
+  .rate__table td { text-align: right; padding: 1rem 0; }
+  .rate__table td .t-price--md { font-size: clamp(1.0625rem, 1.9vw, 1.75rem); }
+
+  .rate__passes-title { margin: 3rem 0 0; color: var(--text-secondary); padding-bottom: 0.85rem; border-bottom: 1px solid var(--color-limestone); }
+  .rate__passes div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--border-subtle); }
+  .rate__passes dt { font-weight: 500; }
+  .rate__passes dd { white-space: nowrap; }
+  .rate__more { margin-top: 2rem; }
+
+  .member__form { padding-top: 2rem; border-top: 1px solid var(--color-smoked-oak); scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .member__form-title { margin-bottom: 1rem; }
+  .member__form-intro { margin-bottom: 2rem; font-size: 0.9375rem; }
+
+  @media (min-width: 768px) {
+    .member__figure { grid-column: 1 / 5; }
+    .member__intro { grid-column: 5 / -1; }
+    .member__line li { grid-template-columns: 12rem auto 1fr; column-gap: 1.25rem; }
+    .member__line .t-price-unit { grid-column: auto; }
+    .rate__table thead th { font-size: 0.6875rem; letter-spacing: 0.16em; }
+    .rate__table tbody th { font-size: 1rem; }
+  }
+  @media (min-width: 1024px) {
+    .member__figure { grid-column: 1 / 7; }
+    .member__line { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--col-gap); }
+    .member__line li { grid-template-columns: auto auto 1fr; }
+    .member__intro { grid-column: 8 / 12; padding-bottom: 1rem; }
+    .member__grid { align-items: start; }
+    .rate { grid-column: 1 / 7; }
+    .member__form { grid-column: 8 / 13; }
+  }
+</style>

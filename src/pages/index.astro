@@ -1,0 +1,45 @@
+---
+/**
+ * Home — sections A–I per design-direction.md §4 and brief §13.
+ * Sheets: 01 arrival · 02 philosophy · 03 work · 04 space · 05 reset · 06 people · 07 membership
+ *         · 08 final · 09 footer.
+ * Plate numbers: PL.00 hero · 01 philosophy · 02–05 work · 06–13 gallery · 14–15 reset
+ *                · 16–17 people · 18 final. Every photograph appears once on the page.
+ * Framed plates (beam ends): hero film plate, studio (PL.04), sauna (PL.14, + lamp) = 3.
+ * Full datum (ticks + sheet counter) on B, E, G; plain datum elsewhere.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Philosophy from '../components/home/Philosophy.astro';
+import Work from '../components/home/Work.astro';
+import Space from '../components/home/Space.astro';
+import Reset from '../components/home/Reset.astro';
+import People from '../components/home/People.astro';
+import Membership from '../components/home/Membership.astro';
+import Final from '../components/home/Final.astro';
+import { localBusinessJsonLd } from '../lib/jsonld';
+
+const title = 'The Workout Warehouse — Gym, Studios & Recovery in Howick';
+const description =
+  'The Workout Warehouse at 29 Bell Street, Howick: a fully equipped commercial gym, two private studios, outdoor training, group classes, a Recovery Zone and a coffee shop. Train today. Be better tomorrow.';
+---
+<BaseLayout
+  title={title}
+  description={description}
+  path="/"
+  googleVerification
+  headerOverlay
+  enquireTarget="#enquire"
+  sheets={9}
+  footerCta={false}
+  jsonLd={localBusinessJsonLd()}
+>
+  <Hero />
+  <Philosophy />
+  <Work />
+  <Space />
+  <Reset />
+  <People />
+  <Membership />
+  <Final />
+</BaseLayout>

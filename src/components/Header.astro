@@ -1,0 +1,251 @@
+---
+/**
+ * Site header. Transparent over a hero (`overlay`), solid Forged Black once scrolled.
+ * Desktop: The Club / Training / Recovery / Membership + "Enquire" CTA, active page indicator.
+ * Mobile: native modal <dialog> (focus contained, Esc closes, page behind is inert).
+ * No JS: the header is static (scrolls away) and "Menu" is a link to the footer navigation.
+ */
+import Logo from './Logo.astro';
+import { primaryNav, enquireHref } from '../data/navigation';
+import { phone, telHref } from '../data/contact';
+import { hoursSummary } from '../data/hours';
+
+export interface Props {
+  /** Start transparent over a dark hero. */
+  overlay?: boolean;
+  /** Override the Enquire CTA target (e.g. "#enquire" on a page that carries the form). */
+  enquireTarget?: string;
+}
+const { overlay = false, enquireTarget = enquireHref } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+const menuItems = [...primaryNav, { label: 'Contact', href: '/contact' }];
+---
+<header class:list={['site-header', { 'site-header--overlay': overlay }]} data-header>
+  <div class="site-header__in">
+    <a class="site-header__brand" href="/" aria-label="The Workout Warehouse, home">
+      <Logo />
+    </a>
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul>
+        {primaryNav.map((item, i) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <span class="site-header__no" aria-hidden="true">0{i + 1}</span>{item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn btn--primary btn--sm site-header__cta" href={enquireTarget} data-track="enquiry">
+      <span>Enquire</span><span class="arrow" aria-hidden="true"></span>
+    </a>
+    <a class="site-header__menu site-header__menu--nojs" href="#footer-nav">Menu</a>
+    <button class="site-header__menu site-header__menu--js" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-open>
+      <span>Menu</span><span class="site-header__bars" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<dialog class="site-menu" id="site-menu" aria-label="Site menu" data-menu>
+  <div class="site-menu__in">
+    <div class="site-menu__top">
+      <a class="site-menu__brand" href="/" aria-label="The Workout Warehouse, home"><Logo /></a>
+      <button class="site-menu__close" type="button" data-menu-close>
+        <span>Close</span><span class="site-menu__x" aria-hidden="true"></span>
+      </button>
+    </div>
+    <nav aria-label="Menu">
+      <ol class="site-menu__list">
+        {menuItems.map((item, i) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <span class="site-menu__no" aria-hidden="true">0{i + 1}</span>{item.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="site-menu__foot">
+      <a class="btn btn--primary btn--block" href={enquireTarget} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+      <p class="site-menu__meta">
+        <a href={telHref(phone)} data-track="call">{phone.display}</a>
+        <span>{hoursSummary}</span>
+      </p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) {
+    let ticking = false;
+    const update = () => {
+      header.classList.toggle('is-solid', window.scrollY > 24);
+      ticking = false;
+    };
+    update();
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  if (dialog && openBtn && typeof dialog.showModal === 'function') {
+    openBtn.addEventListener('click', () => {
+      dialog.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+      dialog.querySelector<HTMLElement>('[data-menu-close]')?.focus();
+    });
+    dialog.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus();
+    });
+    dialog.querySelector('[data-menu-close]')?.addEventListener('click', () => dialog.close());
+    // Keep Tab inside the panel (native modal dialogs let focus reach the browser chrome)
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const f = [...dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((el) => el.offsetParent !== null);
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // Click on the backdrop area outside the panel closes it
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    // Same-page anchors: close first so the page can scroll
+    dialog.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]').forEach((a) =>
+      a.addEventListener('click', () => dialog.close()),
+    );
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches && dialog.open) dialog.close(); });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: absolute; inset: 0 0 auto 0; z-index: 50;
+    background: var(--background-primary);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color var(--motion-normal) var(--ease-premium), border-color var(--motion-normal) var(--ease-premium);
+  }
+  .site-header--overlay { background: transparent; border-bottom-color: transparent; }
+  :global(html.js) .site-header { position: fixed; }
+  :global(html.js) .site-header.is-solid { background: var(--background-primary); border-bottom-color: var(--border-subtle); }
+  .site-header--overlay::before {
+    content: ""; position: absolute; inset: 0 0 -2rem 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgb(19 23 27 / 0.55), rgb(19 23 27 / 0));
+    transition: opacity var(--motion-normal) var(--ease-premium);
+  }
+  .site-header.is-solid::before { opacity: 0; }
+
+  .site-header__in {
+    display: flex; align-items: center; gap: 2rem;
+    height: var(--header-h); padding-inline: var(--inline-pad);
+    color: var(--text-primary);
+  }
+  .site-header__brand { margin-right: auto; text-decoration: none; display: inline-flex; min-height: var(--tap); align-items: center; }
+  .site-header__nav { display: none; }
+  .site-header__nav ul { display: flex; gap: clamp(1.25rem, 2.4vw, 2.5rem); }
+  .site-header__nav a {
+    position: relative; display: inline-flex; align-items: baseline; gap: 0.4rem;
+    padding-block: 0.75rem; text-decoration: none; font-size: 0.875rem; font-weight: 600;
+  }
+  .site-header__nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0.4rem; height: 1px;
+    background: var(--color-smoked-oak); transform: scaleX(0); transform-origin: left;
+    transition: transform var(--motion-normal) var(--ease-premium);
+  }
+  .site-header__nav a:hover::after, .site-header__nav a[aria-current]::after { transform: scaleX(1); }
+  .site-header__nav a[aria-current]::after { height: 2px; }
+  .site-header__no {
+    font-family: var(--font-display); font-stretch: 112%; font-size: 0.625rem; letter-spacing: 0.1em;
+    color: var(--color-smoked-oak);
+  }
+  .site-header__cta { display: none; }
+
+  .site-header__menu {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    min-height: var(--tap); padding: 0 0.9rem;
+    background: none; border: 1px solid var(--color-limestone-line); border-radius: var(--radius);
+    color: var(--text-primary); font: 700 0.8125rem var(--font-body); letter-spacing: 0.04em; text-decoration: none;
+  }
+  .site-header__menu--js { display: none; }
+  :global(html.js) .site-header__menu--js { display: inline-flex; }
+  :global(html.js) .site-header__menu--nojs { display: none; }
+  .site-header__bars { width: 1.25rem; height: 7px; border-block: 1px solid currentColor; }
+
+  @media (min-width: 1024px) {
+    .site-header__nav { display: block; }
+    .site-header__cta { display: inline-flex; }
+    .site-header__menu, :global(html.js) .site-header__menu--js { display: none; }
+  }
+  /* Mobile/tablet keep the CTA visible beside Menu (no CTA hidden) */
+  @media (max-width: 1023.98px) {
+    .site-header__cta { display: inline-flex; }
+    .site-header__in { gap: 0.5rem; }
+    .site-header__cta, .site-header__menu { padding-inline: 0.875rem; }
+  }
+  @media (max-width: 419.98px) {
+    .site-header__in :global(.logo__word) { font-size: 0.5625rem; letter-spacing: 0.14em; }
+    .site-header__in :global(.logo) { gap: 0.5rem; }
+    .site-header__in :global(.logo__mark) { width: 2rem; }
+    .site-header__cta .arrow { display: none; }
+  }
+  @media (max-width: 359.98px) {
+    .site-header__in :global(.logo__word) { display: none; }
+  }
+
+  /* ── Mobile menu dialog ── */
+  .site-menu {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: var(--background-primary); color: var(--text-primary);
+  }
+  .site-menu::backdrop { background: rgb(19 23 27 / 0.8); }
+  .site-menu[open] { display: block; }
+  :global(html:has(.site-menu[open])) { overflow: hidden; }
+  .site-menu__in {
+    min-height: 100%; display: flex; flex-direction: column;
+    padding: 0 var(--page-gutter) max(2rem, env(safe-area-inset-bottom));
+  }
+  .site-menu__top {
+    display: flex; align-items: center; justify-content: space-between;
+    height: var(--header-h); border-bottom: 1px solid var(--border-subtle);
+  }
+  .site-menu__brand { text-decoration: none; display: inline-flex; min-height: var(--tap); align-items: center; }
+  .site-menu__close {
+    display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--tap); padding: 0 0.9rem;
+    background: none; border: 1px solid var(--color-limestone-line); border-radius: var(--radius);
+    font: 700 0.8125rem var(--font-body); letter-spacing: 0.04em;
+  }
+  .site-menu__x { position: relative; width: 14px; height: 14px; }
+  .site-menu__x::before, .site-menu__x::after {
+    content: ""; position: absolute; left: -1px; top: 6.5px; width: 16px; height: 1px; background: currentColor;
+  }
+  .site-menu__x::before { transform: rotate(45deg); }
+  .site-menu__x::after { transform: rotate(-45deg); }
+  .site-menu__list { margin-top: 1rem; }
+  .site-menu__list li { border-bottom: 1px solid var(--border-subtle); }
+  .site-menu__list a {
+    display: flex; align-items: baseline; gap: 1rem; padding: 1rem 0; text-decoration: none;
+    font-family: var(--font-display); font-stretch: 76%; font-weight: 740; font-size: clamp(2.25rem, 11vw, 3.25rem);
+    line-height: 1; text-transform: uppercase;
+  }
+  .site-menu__list a[aria-current] { color: var(--color-smoked-oak); }
+  .site-menu__no {
+    width: 1.75rem; flex: none;
+    font-stretch: 112%; font-size: 0.75rem; font-weight: 640; letter-spacing: 0.14em; color: var(--color-smoked-oak);
+  }
+  .site-menu__foot { margin-top: auto; padding-top: 2.5rem; }
+  .site-menu__meta { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 1.25rem; color: var(--text-secondary); font-size: 0.875rem; }
+  .site-menu__meta a { color: var(--text-primary); font-weight: 700; font-size: 1.0625rem; text-decoration: none; min-height: var(--tap); display: inline-flex; align-items: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu[open] .site-menu__list li { animation: fade-in var(--motion-normal) var(--ease-premium) both; }
+    .site-menu[open] .site-menu__list li:nth-child(2) { animation-delay: 40ms; }
+    .site-menu[open] .site-menu__list li:nth-child(3) { animation-delay: 80ms; }
+    .site-menu[open] .site-menu__list li:nth-child(4) { animation-delay: 120ms; }
+    .site-menu[open] .site-menu__list li:nth-child(5) { animation-delay: 160ms; }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+/** B · The philosophy — Limestone. Headline top-left, offset serif line, large plate bleeding left. */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { offerIntro } from '../../data/training';
+
+const spaces = [
+  { name: 'Commercial gym floor' },
+  { name: 'Two private studios' },
+  { name: 'Outdoor training area' },
+  { name: 'Recovery Zone', detail: 'far-infrared sauna, cold plunge' },
+  { name: 'Coffee shop', detail: 'and FitChef meals, in store' },
+  { name: 'Car wash', detail: 'while you train' },
+];
+---
+<section class="section ground--limestone philo" aria-labelledby="philo-title">
+  <div class="wrap">
+    <Datum n={2} label="The philosophy" total={9} />
+    <div class="grid philo__grid">
+      <h2 class="t-display philo__title" id="philo-title" data-reveal>More than<br />the workout.</h2>
+      <p class="t-serif t-serif--lg philo__serif" data-reveal data-reveal-delay="1">It’s how you live.</p>
+
+      <div class="philo__plate bleed-left">
+        <Plate
+          photo={photos.latPulldown}
+          ratio="4/5"
+          mobileRatio="1/1"
+          n={1}
+          caption="Cable station, under the mezzanine"
+          sizes="(min-width: 1024px) 48vw, 100vw"
+          reveal
+        />
+      </div>
+
+      <div class="philo__body">
+        <p class="t-lede">Strength is built on the gym floor, in two private studios and outdoors on the turf. It is kept in the sauna, in the cold plunge and over a proper coffee afterwards.</p>
+        <p class="t-muted">{offerIntro}</p>
+
+        <h3 class="t-label philo__legend-title">Schedule of spaces</h3>
+        <ol class="philo__legend">
+          {spaces.map((s, i) => (
+            <li><span class="philo__no t-num">{String(i + 1).padStart(2, '0')}</span><span>{s.name}{s.detail && <em> — {s.detail}</em>}</span></li>
+          ))}
+        </ol>
+        <div class="philo__foot">
+          <a class="link-arrow" href="/the-club"><span>Inside the Club</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .philo__title { margin-bottom: 1.5rem; }
+  .philo__serif { margin: 0 0 2.5rem; }
+  .philo__plate { margin-right: calc(-1 * var(--inline-pad-vw)); }
+  .philo__plate :global(.caption) { padding-inline: var(--page-gutter); }
+  .philo__body { margin-top: 2.75rem; }
+  .philo__body .t-lede { margin-bottom: 1.25rem; }
+  .philo__legend-title { margin-top: 3rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--rule-strong); color: var(--fg-muted); }
+  .philo__legend li {
+    display: flex; gap: 1.25rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule);
+    font-weight: 600; line-height: 1.4;
+  }
+  .philo__legend em { font-style: normal; font-weight: 450; color: var(--fg-muted); }
+  .philo__no {
+    min-width: 1.5rem; padding-top: 0.15rem; flex: none;
+    font-family: var(--font-display); font-stretch: 112%; font-size: 0.6875rem; letter-spacing: 0.1em; color: var(--accent-text);
+  }
+  .philo__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2rem; }
+  .philo__tagline { margin: 0; color: var(--accent-text); }
+
+  @media (min-width: 768px) {
+    .philo__plate { grid-column: 1 / 5; margin-right: 0; margin-top: 1rem; }
+    .philo__plate :global(.caption) { padding-inline: 0; padding-left: var(--inline-pad-vw); }
+    .philo__body { grid-column: 5 / -1; margin-top: 1rem; padding-left: 1rem; }
+    .philo__serif { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .philo__grid { grid-template-rows: auto auto auto 1fr; }
+    .philo__title { grid-column: 1 / 9; grid-row: 1; margin-bottom: 0; }
+    .philo__serif { grid-column: 8 / 13; grid-row: 1; align-self: end; margin: 0 0 0.4rem; }
+    .philo__plate { grid-column: 1 / 7; grid-row: 2 / 5; margin-top: 3.5rem; align-self: start; }
+    .philo__plate :global(.plate) { margin-left: auto; }
+    .philo__body { grid-column: 8 / 12; grid-row: 2 / 5; margin-top: 3.5rem; padding-left: 0; align-self: start; }
+  }
+</style>

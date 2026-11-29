@@ -1,0 +1,171 @@
+---
+/**
+ * Team — an honest roster. NO names, roles, qualifications or portraits exist in the original
+ * content (docs/placeholders.md P-27), so every slot in src/data/staff.ts renders as a framed,
+ * empty Gunmetal plate ("Portrait to follow") with "Profile coming soon". No stock faces, and no
+ * member or staff photographs presented as team portraits.
+ * Sheets: 01 the team (Limestone) · 02 speak to a coach (Forged Black) · 03 footer.
+ * noindex: the page carries no confirmed people yet, so it is kept out of search until profiles
+ * are published (remove `noindex` then).
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Datum from '../components/Datum.astro';
+import Plate from '../components/Plate.astro';
+import Logo from '../components/Logo.astro';
+import { staff } from '../data/staff';
+import { trainingArea } from '../data/training';
+import { enquireHref } from '../data/navigation';
+import { phone, telHref } from '../data/contact';
+import { photos } from '../data/photos';
+import { pad2 } from '../lib/format';
+
+const TOTAL = 3;
+const nutrition = await getEntry('journal', 'nutrition');
+const cta = nutrition!.data.cta;
+const pt = trainingArea('personal-training');
+
+const title = 'Team — The Workout Warehouse';
+const description =
+  'The coaches and class instructors at The Workout Warehouse, Howick. Profiles are being prepared; personal training is available on request.';
+---
+<BaseLayout title={title} description={description} path="/team" noindex sheets={TOTAL} footerCta={false}>
+  <section class="section ground--limestone team" aria-labelledby="team-title">
+    <div class="wrap">
+      <Datum n={1} label="The team" total={TOTAL} />
+      <div class="grid team__head">
+        <h1 class="t-hero team__title" id="team-title">The team.</h1>
+        <div class="team__intro">
+          <p class="t-lede">The coaches and instructors who run the floor, the studios and the classes.</p>
+          <p class="t-muted">Their profiles are being written. Each one will appear here, with a portrait, once it is ready and they have agreed to it. Until then, the best introduction is in person, at a class or on the floor.</p>
+        </div>
+      </div>
+
+      <h2 class="t-label roster__label" id="roster-title">Roster</h2>
+      <ol class="roster" aria-labelledby="roster-title">
+        {staff.map((s, i) => (
+          <li class="roster__row">
+            <p class="roster__no t-label" aria-hidden="true">T.{pad2(i + 1)}</p>
+            <figure class="portrait">
+              <div class="portrait__plate" aria-hidden="true">
+                <span class="portrait__beam portrait__beam--tl" aria-hidden="true"></span>
+                <span class="portrait__beam portrait__beam--br" aria-hidden="true"></span>
+                <span class="portrait__mark" aria-hidden="true"><Logo wordmark={false} /></span>
+              </div>
+              <figcaption class="caption"><span class="caption__no">PL. {pad2(i + 1)}</span><span>Portrait to follow</span></figcaption>
+            </figure>
+            <div class="roster__body">
+              <p class="roster__no roster__no--m t-label" aria-hidden="true">T.{pad2(i + 1)}</p>
+              <h3 class="t-h3 roster__role">{s.name ?? s.role}</h3>
+              {s.name && <p class="t-label t-label--muted">{s.role}</p>}
+              <p class="roster__status">{s.bio ?? 'Profile coming soon.'}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section ground--black speak" aria-labelledby="speak-title">
+    <div class="wrap">
+      <Datum n={2} label="Speak to a coach" total={TOTAL} />
+      <div class="grid speak__grid">
+        <div class="speak__text">
+          <h2 class="t-display speak__title" id="speak-title">Speak to<br />a coach.</h2>
+          <ul class="paths">
+            <li>
+              <h3 class="t-label t-label--oak">{cta.heading}</h3>
+              <p class="paths__body">{cta.body}</p>
+              <a class="link-arrow" href={cta.href}><span>{cta.label}</span><span class="arrow" aria-hidden="true"></span></a>
+            </li>
+            <li>
+              <h3 class="t-label t-label--oak">{pt.originalTitle}</h3>
+              <p class="paths__body">{pt.description} Tell us what you are working towards and we will put you in touch.</p>
+              <div class="paths__links">
+                <a class="btn btn--primary" href={enquireHref} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+                <a class="link" href={telHref(phone)} data-track="call">Or call {phone.display}</a>
+              </div>
+            </li>
+            <li>
+              <h3 class="t-label t-label--oak">Classes</h3>
+              <p class="paths__body">Group classes run every weekday, in the studios and out in the yard.</p>
+              <a class="link-arrow" href="/training#timetable"><span>See the timetable</span><span class="arrow" aria-hidden="true"></span></a>
+            </li>
+          </ul>
+        </div>
+        <div class="speak__plate">
+          <Plate photo={photos.wallBalls} ratio="4/5" focal="50% 45%" n={4} caption="Detail — wall balls on brick" sizes="(min-width: 1024px) 34vw, (min-width: 768px) 40vw, 100vw" reveal />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .team { padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4.5rem)); }
+  .team__head { margin-bottom: clamp(3.5rem, 7vw, 6rem); align-items: end; }
+  .team__title { font-size: clamp(3.25rem, 14vw, 9rem); }
+  .team__intro { margin-top: 2rem; max-width: 32rem; }
+  .team__intro .t-lede { margin-bottom: 1rem; }
+
+  .roster__label { color: var(--fg-muted); padding-bottom: 0.85rem; border-bottom: 1px solid var(--rule-strong); }
+  .roster__row {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 1.25rem; align-items: start;
+    padding-block: 1.75rem; border-bottom: 1px solid var(--rule);
+  }
+  .roster__no { margin: 0; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+  .roster__row > .roster__no { display: none; }
+  .roster__no--m { margin-bottom: 0.6rem; }
+
+  .portrait { width: 100%; }
+  .portrait .caption { font-size: 0.75rem; }
+  .portrait__plate {
+    position: relative; aspect-ratio: 4 / 5; background: var(--color-gunmetal);
+    background-image:
+      linear-gradient(rgb(241 232 219 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(241 232 219 / 0.06) 1px, transparent 1px);
+    background-size: 25% 20%;
+    background-position: -1px -1px;
+    display: grid; place-items: center;
+  }
+  .portrait__mark { color: rgb(241 232 219 / 0.2); }
+  .portrait__mark :global(.logo__mark) { width: clamp(2.25rem, 4vw, 3.25rem); }
+  .portrait__beam { position: absolute; width: 14px; height: 14px; border: 0 solid var(--color-oak-ink); }
+  .portrait__beam--tl { top: -6px; left: -6px; border-top-width: 2px; border-left-width: 2px; }
+  .portrait__beam--br { bottom: -6px; right: -6px; border-bottom-width: 2px; border-right-width: 2px; }
+
+  .roster__body { padding-top: 0.15rem; }
+  .roster__role { margin-bottom: 0.4rem; font-size: clamp(1.25rem, 2.2vw, 2rem); }
+  .roster__status { color: var(--fg-muted); margin: 0.4rem 0 0; font-size: 0.9375rem; }
+
+  .speak__title { margin-bottom: 2.5rem; }
+  .paths { border-top: 1px solid var(--rule-strong); max-width: 36rem; }
+  .paths li { padding: 1.75rem 0; border-bottom: 1px solid var(--rule); }
+  .paths h3 { margin-bottom: 0.75rem; }
+  .paths__body { margin-bottom: 1rem; }
+  .paths__links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .paths__links .link { min-height: var(--tap); display: inline-flex; align-items: center; }
+  .speak__plate { margin-top: 3rem; }
+
+  @media (min-width: 768px) {
+    .team__title { grid-column: 1 / 5; }
+    .team__intro { grid-column: 5 / -1; margin: 0; }
+    .roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .roster__row { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.75rem 1.5rem 2.25rem; border-bottom: 0; border-left: 1px solid var(--rule); }
+    .roster__row:first-child { border-left: 0; padding-left: 0; }
+    .roster__row > .roster__no { display: block; }
+    .roster__no--m { display: none; }
+    .portrait { max-width: 18rem; }
+    .speak__text { grid-column: 1 / 5; }
+    .speak__plate { grid-column: 5 / -1; margin: 0 0 0 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .team__title { grid-column: 1 / 7; }
+    .team__intro { grid-column: 8 / 12; }
+    .roster__row { padding: 2.25rem 2.5rem 2.75rem; }
+    .roster__label { border-bottom-color: var(--rule-strong); }
+    .speak__grid { align-items: start; }
+    .speak__text { grid-column: 1 / 7; }
+    .speak__plate { grid-column: 8 / 12; margin: 6rem 0 0; }
+  }
+</style>

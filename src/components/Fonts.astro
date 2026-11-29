@@ -1,0 +1,31 @@
+---
+/**
+ * Self-hosted WOFF2, font-display: swap, metric-adjusted local fallbacks.
+ * Archivo: fontsource "standard" file (wght 100–900 + wdth 62–125) subset by scripts/subset-fonts.sh
+ * to Basic Latin + Latin-1 symbols (no accented letters) — both axes kept. 59KB instead of 90KB.
+ * Preloaded: Archivo, Manrope, Instrument Serif italic (all three are in the hero).
+ * Budget: Archivo 59 + Manrope 25 + Serif italic 22 = 106KB critical; + Serif roman 21 where a page
+ * uses .t-serif-display = 127KB.
+ */
+import archivo from '../assets/fonts/archivo-subset.woff2?url';
+import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import serifRoman from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+
+const LATIN =
+  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+
+const css = `
+@font-face{font-family:"Archivo";src:url(${archivo}) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap;unicode-range:U+0020-007E,U+00A0-00BF,U+00D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2192}
+@font-face{font-family:"Manrope";src:url(${manrope}) format("woff2");font-weight:200 800;font-style:normal;font-display:swap;unicode-range:${LATIN}}
+@font-face{font-family:"Instrument Serif";src:url(${serifItalic}) format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:${LATIN}}
+@font-face{font-family:"Instrument Serif";src:url(${serifRoman}) format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:${LATIN}}
+@font-face{font-family:"Archivo Fallback";src:local("Arial Narrow"),local("ArialNarrow"),local("Arial");ascent-override:90%;descent-override:21%;line-gap-override:0%;size-adjust:97%}
+@font-face{font-family:"Manrope Fallback";src:local("Arial"),local("Helvetica");ascent-override:100.5%;descent-override:28.3%;line-gap-override:0%;size-adjust:106%}
+@font-face{font-family:"Instrument Serif Fallback";src:local("Georgia");ascent-override:104%;descent-override:27%;line-gap-override:0%;size-adjust:86%}
+`;
+---
+<link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={serifItalic} as="font" type="font/woff2" crossorigin />
+<style is:inline set:html={css}></style>

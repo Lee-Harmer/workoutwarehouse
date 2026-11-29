@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Workout Warehouse — design tokens ("The Drawing Set")
+   Brief §06 colour, §07 type, §08 layout, §16 motion + design-direction.md §3.
+   Do not add colours outside this file. Page code uses the semantic tokens.
+   ========================================================================== */
+:root {
+  /* §06 palette — verbatim */
+  --color-forged-black: #13171B;
+  --color-gunmetal: #20272B;
+  --color-limestone: #F1E8DB;
+  --color-smoked-oak: #D1A579;
+  --color-ember: #F0A55B;
+  --color-moss: #66715C;
+  --color-weathered-stone: #B8B0A4;
+  --color-structural-steel: #384147;
+
+  /* design-direction §3: warm umber "reset" ground (Smoked Oak over Forged Black).
+     Only for the Reset section and /recovery. */
+  --color-umber-deep: #1F1814;
+  --color-umber: #2A1E16;
+
+  /* Derived, contrast-checked tones (WCAG AA for text) */
+  --color-oak-ink: #7A5530;        /* oak for text on Limestone: 5.0:1 */
+  --color-oak-hover: #E0B88E;
+  --color-oak-active: #BE8F60;
+  --color-stone-ink: #4A4F53;      /* muted text on Limestone: 7.4:1 */
+  --color-rule-on-light: rgb(19 23 27 / 0.2);
+  --color-limestone-line: rgb(241 232 219 / 0.55); /* secondary button border on dark: 3.9:1 (non-text) */
+
+  /* §06 semantic tokens — verbatim */
+  --background-primary: var(--color-forged-black);
+  --background-secondary: var(--color-gunmetal);
+  --background-editorial: var(--color-limestone);
+  --text-primary: var(--color-limestone);
+  --text-secondary: var(--color-weathered-stone);
+  --text-on-light: var(--color-forged-black);
+  --accent-primary: var(--color-smoked-oak);
+  --accent-secondary: var(--color-ember);
+  --border-subtle: var(--color-structural-steel);
+
+  /* Ground-aware aliases — set per ground by .ground--* (layout.css). Components use THESE. */
+  --bg: var(--background-primary);
+  --fg: var(--text-primary);
+  --fg-muted: var(--text-secondary);
+  --rule: var(--border-subtle);
+  --rule-strong: var(--color-limestone);
+  --accent-text: var(--color-smoked-oak);
+  --focus: var(--color-ember);
+
+  /* §07 type */
+  --font-display: "Archivo", "Archivo Fallback", "Arial Narrow", Arial, sans-serif;
+  --font-editorial: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --font-body: "Manrope", "Manrope Fallback", Arial, sans-serif;
+
+  --type-hero: clamp(3rem, 9vw, 10rem);
+  --type-display: clamp(2.75rem, 6.5vw, 7.5rem);
+  --type-h2: clamp(2.25rem, 4.5vw, 4.75rem);
+  --type-h3: clamp(1.5rem, 2.5vw, 2.5rem);
+  --type-body: clamp(1rem, 1.15vw, 1.125rem);
+  --type-lede: clamp(1.125rem, 1.45vw, 1.3125rem);
+  --type-small: 0.875rem;
+  --type-caption: 0.8125rem;
+  --type-label: 0.75rem;
+
+  /* Archivo axes: condensed display vs wide labels is the signature */
+  --wdth-display: 78;
+  --wdth-condensed: 70;
+  --wdth-label: 118;
+
+  /* §08 layout */
+  --max: 1600px;
+  --page-gutter: clamp(1.25rem, 5vw, 6rem);
+  --section-space: clamp(4.5rem, 10vw, 10rem);
+  --col-gap: clamp(1rem, 1.6vw, 1.5rem);
+  --cols: 4;
+  /* inline padding that centres content at --max and keeps the gutter */
+  --inline-pad: max(var(--page-gutter), calc((100% - var(--max)) / 2));
+  --inline-pad-vw: max(var(--page-gutter), calc((100vw - var(--max)) / 2));
+
+  /* 8px spacing scale */
+  --space-1: 0.5rem;   /* 8 */
+  --space-2: 1rem;     /* 16 */
+  --space-3: 1.5rem;   /* 24 */
+  --space-4: 2rem;     /* 32 */
+  --space-5: 2.5rem;   /* 40 */
+  --space-6: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+  --space-10: 5rem;    /* 80 */
+  --space-12: 6rem;    /* 96 */
+  --space-16: 8rem;    /* 128 */
+  --space-20: 10rem;   /* 160 */
+
+  --radius: 2px;
+  --header-h: 4.5rem;
+  --tap: 2.75rem; /* 44px minimum target */
+
+  /* §16 motion */
+  --motion-fast: 180ms;
+  --motion-normal: 320ms;
+  --motion-reveal: 650ms;
+  --motion-cinematic: 900ms;
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) { :root { --cols: 8; --header-h: 5rem; } }
+@media (min-width: 1024px) { :root { --cols: 12; } }

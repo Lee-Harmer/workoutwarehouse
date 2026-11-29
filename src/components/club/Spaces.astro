@@ -1,0 +1,156 @@
+---
+/**
+ * /the-club · 03 Spaces — Forged Black. A schedule of accommodation in plan order: ruled rows,
+ * each with a space code, the original description (verbatim, quoted), a plate and a link.
+ * The yard row breaks the schedule with the page's one full-bleed scale change.
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { trainingArea } from '../../data/training';
+import { recoveryFacilities } from '../../data/recovery';
+import { TOTAL } from './chapters';
+
+const floor = trainingArea('gym-floor');
+const studios = trainingArea('studios');
+const outdoor = trainingArea('outdoor');
+const sauna = recoveryFacilities.find((f) => f.id === 'sauna')!;
+const plunge = recoveryFacilities.find((f) => f.id === 'cold-plunge')!;
+---
+<section class="section ground--black spaces" id="spaces" aria-labelledby="spaces-title">
+  <span id="facilities" class="anchor-alias" aria-hidden="true"></span>
+  <div class="wrap">
+    <Datum n={3} label="The spaces" total={TOTAL} />
+    <div class="grid spaces__head">
+      <h2 class="t-display spaces__title" id="spaces-title" data-reveal>Schedule<br />of spaces.</h2>
+      <p class="spaces__intro t-muted" data-reveal data-reveal-delay="1">Four rooms for the work and the reset, listed in the order you meet them: the floor, the studios, the covered yard, then the Recovery Zone.</p>
+    </div>
+
+    <ol class="sched">
+      <!-- S.01 Gym floor -->
+      <li class="grid row" aria-labelledby="sp-floor">
+        <p class="row__code t-label" aria-hidden="true">S.01</p>
+        <div class="row__text">
+          <h3 class="t-h3" id="sp-floor">{floor.name}</h3>
+          <p class="row__orig">“{floor.description}”</p>
+          <p class="t-muted row__note">Lifting platforms beneath the Grunt Zone stairs, cable towers and selectorised machines, with more equipment on the mezzanine.</p>
+          <a class="link-arrow" href={floor.href}><span>The gym floor, on Training</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="row__plate row__plate--tall">
+          <Plate photo={photos.deadliftLockout} ratio="4/5" n={3} caption="Lifting platform, below the mezzanine" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 40vw, 100vw" reveal zoom />
+        </div>
+      </li>
+
+      <!-- S.02 Studios -->
+      <li class="grid row" aria-labelledby="sp-studios">
+        <p class="row__code t-label" aria-hidden="true">S.02</p>
+        <div class="row__text">
+          <h3 class="t-h3" id="sp-studios">{studios.name}</h3>
+          <p class="row__orig">“{studios.description}”</p>
+          <p class="t-muted row__note">Timber floors and mirrored walls, set apart from the main floor. Pilates, Zumba and Zumba Step run here.</p>
+          <a class="link-arrow" href={studios.href}><span>The studios and classes</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="row__plate row__plate--wide">
+          <Plate photo={photos.pilatesBridge} ratio="3/2" focal="60% 60%" n={4} caption="Studio, a Pilates class" sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 100vw" reveal zoom />
+        </div>
+      </li>
+
+      <!-- S.03 Outdoor — breaks the schedule -->
+      <li class="row row--yard" aria-labelledby="sp-yard">
+        <div class="grid">
+          <p class="row__code t-label" aria-hidden="true">S.03</p>
+          <div class="row__text row__text--yard">
+            <h3 class="t-h3" id="sp-yard">{outdoor.name}</h3>
+            <p class="row__orig">“{outdoor.description}”</p>
+          </div>
+          <div class="row__aside">
+            <p class="t-muted row__note">Turf under a steel roof, open at the sides. Bootcamp runs out here.</p>
+            <a class="link-arrow" href={outdoor.href}><span>Outdoor training</span><span class="arrow" aria-hidden="true"></span></a>
+          </div>
+        </div>
+        <div class="row__bleed bleed-both">
+          <Plate photo={photos.bootcampDeadlift} ratio="21/9" mobileRatio="4/3" focal="55% 50%" n={5} caption="The covered yard, morning bootcamp" sizes="100vw" reveal />
+        </div>
+      </li>
+
+      <!-- S.04 Recovery Zone -->
+      <li class="grid row" aria-labelledby="sp-recovery">
+        <p class="row__code t-label" aria-hidden="true">S.04</p>
+        <div class="row__text">
+          <h3 class="t-h3" id="sp-recovery">Recovery Zone</h3>
+          <dl class="row__spec">
+            <div><dt class="t-label t-label--oak">{sauna.name}</dt><dd>{sauna.description}</dd></div>
+            <div><dt class="t-label t-label--oak">{plunge.name}</dt><dd>{plunge.description}</dd></div>
+          </dl>
+          <a class="link-arrow" href="/recovery"><span>Inside the Recovery Zone</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="row__plate row__plate--pair">
+          <div class="pair__a">
+            <Plate photo={photos.saunaCorner} ratio="4/5" n={6} caption="Far-infrared sauna" sizes="(min-width: 1024px) 29vw, (min-width: 768px) 32vw, 70vw" frame lamp reveal />
+          </div>
+          <div class="pair__b">
+            <Plate photo={photos.plungeEmpty} ratio="1/1" focal="45% 60%" n={7} caption="Cold plunge, on brick" sizes="(min-width: 1024px) 14vw, (min-width: 768px) 18vw, 47vw" reveal />
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .anchor-alias { position: absolute; top: 0; }
+  .spaces__head { margin-bottom: clamp(3rem, 6vw, 5rem); align-items: end; }
+  .spaces__intro { margin: 1.25rem 0 0; max-width: 28rem; }
+
+  .sched { border-top: 1px solid var(--rule-strong); }
+  .row { padding-block: clamp(2.25rem, 5vw, 4.5rem); border-bottom: 1px solid var(--rule); row-gap: 1.25rem; }
+  .row__code { color: var(--accent-text); margin: 0; font-variant-numeric: tabular-nums; }
+  .row__text .t-h3 { margin-bottom: 1rem; }
+  .row__orig { font-size: var(--type-lede); line-height: 1.5; font-weight: 500; max-width: 30rem; }
+  .row__note { max-width: 30rem; font-size: 0.9375rem; }
+  .row__text .link-arrow, .row__aside .link-arrow { margin-top: 0.75rem; }
+  .row__plate { margin-top: 0.75rem; }
+
+  .row__spec { margin: 0.5rem 0 1rem; max-width: 30rem; }
+  .row__spec div { padding: 0.9rem 0; border-top: 1px solid var(--rule); }
+  .row__spec dt { margin-bottom: 0.3rem; }
+  .row__spec dd { color: var(--fg-muted); font-size: 0.9375rem; line-height: 1.6; }
+
+  .row__plate--pair { display: grid; grid-template-columns: 1fr; position: relative; }
+  .pair__a { width: 78%; }
+  .pair__b { width: 52%; margin: 1.5rem 0 0 auto; }
+
+  .row--yard { padding-bottom: 0; border-bottom: 0; }
+  .row--yard .grid { row-gap: 1.25rem; }
+  .row__bleed { margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .row__bleed :global(.caption) { padding-inline: var(--inline-pad-vw); }
+  .row__bleed :global(.plate) { margin-inline: auto; }
+
+  @media (min-width: 768px) {
+    .spaces__title { grid-column: 1 / 5; }
+    .spaces__intro { grid-column: 5 / -1; margin: 0; }
+    .row { align-items: start; }
+    .row__code { grid-column: 1 / 2; padding-top: 0.5rem; }
+    .row__text { grid-column: 2 / 5; }
+    .row__plate { grid-column: 5 / -1; margin: 0; }
+    .row__text--yard { grid-column: 2 / 6; }
+    .row__aside { grid-column: 6 / -1; padding-top: 0.25rem; }
+  }
+  @media (min-width: 1024px) {
+    .spaces__title { grid-column: 1 / 7; }
+    .spaces__intro { grid-column: 8 / 12; }
+    .row__code { grid-column: 1 / 2; }
+    .row__text { grid-column: 2 / 6; }
+    .row__plate--tall { grid-column: 8 / 12; }
+    .row__plate--wide { grid-column: 7 / 13; }
+    .row__plate--pair { grid-column: 7 / 13; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: end; }
+    .pair__a { grid-column: 1 / 5; grid-row: 1; width: auto; }
+    .pair__b { grid-column: 5 / 7; grid-row: 1; width: auto; margin: 0 0 3.5rem; }
+    .row__text--yard { grid-column: 2 / 8; }
+    .row__aside { grid-column: 9 / 13; padding-top: 3.25rem; }
+    /* alternate: studios row puts the plate first */
+    .row:nth-child(2) .row__plate { grid-column: 2 / 8; grid-row: 1; }
+    .row:nth-child(2) .row__text { grid-column: 9 / 13; grid-row: 1; padding-top: 2rem; }
+    .row:nth-child(2) .row__code { grid-column: 1 / 2; grid-row: 1; }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+/**
+ * BaseLayout — every page. Head (fonts, SEO, favicon), skip link, header, <main id="main">, footer,
+ * analytics slot. Pages pass a unique title/description.
+ *
+ * <BaseLayout title="Training — The Workout Warehouse" description="…" headerOverlay>
+ *   <section>…</section>
+ * </BaseLayout>
+ *
+ * Slots: default (main content), "head" (extra <head> tags, e.g. a preload).
+ */
+import '../styles/global.css';
+import type { ImageMetadata } from 'astro';
+import Fonts from '../components/Fonts.astro';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import { siteConfig } from '../config/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  ogImage?: ImageMetadata;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  /** Google Search Console meta — home page only. */
+  googleVerification?: boolean;
+  /** Header starts transparent over a dark hero. */
+  headerOverlay?: boolean;
+  /** Where "Enquire" points on this page ("#enquire" when the page carries the form). */
+  enquireTarget?: string;
+  /** Sheets in this page's drawing set (for the footer sign-off). */
+  sheets?: number;
+  /** Footer "Enquire" button (default true). Turn off when the last section already ends on a CTA. */
+  footerCta?: boolean;
+}
+const {
+  title, description, path, ogImage, ogImageAlt, ogType, jsonLd, noindex, googleVerification,
+  headerOverlay = false, enquireTarget, sheets, footerCta = true,
+} = Astro.props;
+---
+<!doctype html>
+<html lang={siteConfig.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={siteConfig.themeColor} />
+    <meta name="format-detection" content="telephone=no" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <Fonts />
+    <Seo {title} {description} {path} {ogImage} {ogImageAlt} {ogType} {jsonLd} {noindex} {googleVerification} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header overlay={headerOverlay} enquireTarget={enquireTarget} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer enquireTarget={enquireTarget} sheets={sheets} showCta={footerCta} />
+    <Analytics />
+  </body>
+</html>
+
+<style is:global>
+  main:focus { outline: none; }
+</style>

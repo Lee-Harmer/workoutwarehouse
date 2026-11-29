@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Layout primitives: wrap, 12/8/4 grid, sections, grounds, bleeds.
+   Breakpoints: mobile < 768 (4 col) · tablet 768–1023 (8 col) · desktop ≥ 1024 (12 col).
+   ========================================================================== */
+
+/* Content wrapper: max 1600px interior, fluid gutters */
+.wrap { width: 100%; padding-inline: var(--inline-pad); }
+
+/* The grid. Place children with grid-column in page styles, e.g.
+   .x { grid-column: 1 / -1 } @media (min-width:1024px) { .x { grid-column: 2 / 8 } } */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+.grid > * { grid-column: 1 / -1; min-width: 0; }
+
+/* Sections */
+.section { position: relative; padding-block: var(--section-space); }
+.section--tight { padding-block: calc(var(--section-space) * 0.6); }
+.section--slow { padding-block: calc(var(--section-space) * 1.35); }
+
+/* Grounds: set the ground-aware aliases used by every component */
+.ground--black { --bg: var(--background-primary); background: var(--bg); color: var(--fg); }
+.ground--gunmetal { --bg: var(--background-secondary); background: var(--bg); color: var(--fg); }
+.ground--limestone {
+  --bg: var(--background-editorial);
+  --fg: var(--text-on-light);
+  --fg-muted: var(--color-stone-ink);
+  --rule: var(--color-rule-on-light);
+  --rule-strong: var(--color-forged-black);
+  --accent-text: var(--color-oak-ink);
+  --focus: var(--color-forged-black);
+  background: var(--bg); color: var(--fg);
+  color-scheme: light;
+}
+.ground--umber {
+  --bg: var(--color-umber-deep);
+  --rule: rgb(240 165 91 / 0.28);
+  --accent-text: var(--color-ember);
+  background:
+    radial-gradient(70% 60% at 50% 38%, rgb(240 165 91 / 0.10), rgb(240 165 91 / 0) 70%),
+    linear-gradient(180deg, var(--color-umber-deep), var(--color-umber) 55%, var(--color-umber-deep));
+  color: var(--fg);
+}
+
+/* Bleeds — extend a block to the viewport edge from inside .wrap */
+.bleed-left { margin-left: calc(-1 * var(--inline-pad-vw)); }
+.bleed-right { margin-right: calc(-1 * var(--inline-pad-vw)); }
+.bleed-both { margin-inline: calc(-1 * var(--inline-pad-vw)); }
+
+/* Captions of bleeding plates return to the page gutter */
+.bleed-left .caption, .bleed-both .caption { padding-left: var(--inline-pad-vw); }
+.bleed-right .caption, .bleed-both .caption { padding-right: var(--inline-pad-vw); }
+
+/* Ruled lists (the system's alternative to cards) */
+.ruled { border-top: 1px solid var(--rule-strong); }
+.ruled > * { border-bottom: 1px solid var(--rule); }
+
+/* Visibility helpers */
+@media (max-width: 767.98px) { .hide-mobile { display: none !important; } }
+@media (min-width: 768px) { .only-mobile { display: none !important; } }
+@media (max-width: 1023.98px) { .only-desktop { display: none !important; } }

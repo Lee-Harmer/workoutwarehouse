@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Type scale. Archivo: condensed display vs wide labels (font-stretch = wdth axis).
+   Instrument Serif: ONE italic line per section at most; roman only in Reset and /recovery.
+   Manrope: body, nav, forms.
+   ========================================================================== */
+.t-hero, .t-display, .t-h2, .t-h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-kerning: normal;
+}
+.t-hero {
+  font-size: var(--type-hero);
+  font-weight: 800;
+  font-stretch: 72%;
+  line-height: 0.88;
+  letter-spacing: -0.018em;
+}
+.t-display {
+  font-size: var(--type-display);
+  font-weight: 760;
+  font-stretch: 76%;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+.t-h2 {
+  font-size: var(--type-h2);
+  font-weight: 740;
+  font-stretch: 78%;
+  line-height: 0.94;
+  letter-spacing: -0.012em;
+}
+.t-h3 {
+  font-size: var(--type-h3);
+  font-weight: 700;
+  font-stretch: 82%;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+/* Wide architectural label: 12px, 600–700, 0.16em, wdth 118 */
+.t-label {
+  font-family: var(--font-display);
+  font-size: var(--type-label);
+  font-weight: 640;
+  font-stretch: 118%;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.t-label--oak { color: var(--accent-text); }
+.t-label--muted { color: var(--fg-muted); }
+
+/* The one emotional serif line */
+.t-serif {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--accent-text);
+}
+.t-serif--lg { font-size: var(--type-h2); }
+.t-serif--md { font-size: clamp(1.75rem, 2.6vw, 2.75rem); }
+.t-serif--sm { font-size: clamp(1.375rem, 1.8vw, 1.875rem); }
+
+/* Roman serif display — Reset and /recovery ONLY */
+.t-serif-display {
+  font-family: var(--font-editorial);
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(3.25rem, 7.2vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.t-lede { font-size: var(--type-lede); line-height: 1.6; font-weight: 500; }
+.t-body { font-size: var(--type-body); line-height: 1.7; }
+.t-small { font-size: var(--type-small); line-height: 1.6; }
+.t-muted { color: var(--fg-muted); }
+.t-num { font-variant-numeric: tabular-nums lining-nums; }
+.measure { max-width: 34rem; }
+.measure-narrow { max-width: 26rem; }
+
+/* Italic serif numerals i–iii for features */
+.t-numeral {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  line-height: 1;
+  color: var(--accent-text);
+}
+
+/* Prices — ONE family site-wide (Archivo 760, wdth 72, tabular). Size modifiers only.
+   .t-price--xl  headline figure (R550 on home)      .t-price--lg  feature price (R250 Reset)
+   .t-price--md  table/list prices                    .t-price--sm  inline prices
+   Colour: inherit; .t-price--oak / .t-price--ember for the one accented figure in a block. */
+.t-price {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-stretch: 72%;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.t-price--xl { font-size: clamp(5rem, 16vw, 11rem); }
+.t-price--lg { font-size: clamp(3.5rem, 7vw, 6rem); }
+.t-price--md { font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-stretch: 80%; line-height: 1; letter-spacing: -0.01em; }
+.t-price--sm { font-size: 1.25rem; font-stretch: 84%; line-height: 1; letter-spacing: 0; }
+.t-price--oak { color: var(--color-smoked-oak); }
+.ground--limestone .t-price--oak { color: var(--color-oak-ink); }
+.t-price--ember { color: var(--color-ember); }
+/* "per month" companion text */
+.t-price-unit { font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; color: var(--fg-muted); letter-spacing: 0; }
+
+/* Plate caption: "PL. 05 — Far-infrared sauna" */
+.caption {
+  display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap;
+  padding-top: 0.875rem;
+  font-size: var(--type-caption);
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+.caption__no {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-stretch: 112%;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

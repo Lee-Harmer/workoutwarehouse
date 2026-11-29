@@ -1,0 +1,185 @@
+---
+/**
+ * Gallery — scroll-snap track of plates (design-direction §3 Components, brief §13D).
+ * Touch: native swipe. Keyboard: focus the track, ←/→ (Home/End). Buttons + counter appear with JS.
+ * Works without JS (it is a horizontally scrollable list). Never autoplays.
+ * Place inside a section; it bleeds to both viewport edges by itself.
+ *
+ * <Gallery label="A walk through the Warehouse" items={[{ photo, caption, format: 'portrait' }]} />
+ */
+import Plate from './Plate.astro';
+import type { Photo } from '../data/photos';
+import { pad2 } from '../lib/format';
+
+export interface GalleryItem {
+  photo: Photo;
+  caption: string;
+  /** portrait 4:5 · landscape 3:2 · square 1:1 · wide 16:9 */
+  format?: 'portrait' | 'landscape' | 'square' | 'wide';
+  focal?: string;
+}
+export interface Props {
+  items: GalleryItem[];
+  /** Accessible name for the region. */
+  label: string;
+  /** First plate number for captions (continues the page's PL. sequence). */
+  startAt?: number;
+  /** id used to wire controls; must be unique on the page. */
+  id?: string;
+  /** Where the controls render: 'top' (default, right of a heading row) or 'none' to place your own via slot. */
+  class?: string;
+}
+const { items, label, startAt = 1, id = 'gallery', class: cls } = Astro.props;
+const RATIOS = { portrait: '4/5', landscape: '3/2', square: '1/1', wide: '16/9' } as const;
+const total = items.length;
+---
+<div class:list={['gallery', cls]} data-gallery id={id}>
+  <div class="gallery__bar wrap">
+    <p class="gallery__count t-num" aria-live="polite" aria-atomic="true">
+      <span class="sr-only">Photograph </span><b data-gallery-current>01</b><span aria-hidden="true"> / </span><span class="sr-only"> of </span>{pad2(total)}
+    </p>
+    <div class="gallery__ctrl" data-gallery-controls hidden>
+      <button class="gallery__btn" type="button" data-gallery-prev aria-controls={`${id}-track`} aria-label="Previous photograph">
+        <span class="arrow arrow--left" aria-hidden="true"></span>
+      </button>
+      <button class="gallery__btn" type="button" data-gallery-next aria-controls={`${id}-track`} aria-label="Next photograph">
+        <span class="arrow" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div
+    class="gallery__track"
+    id={`${id}-track`}
+    tabindex="0"
+    role="region"
+    aria-roledescription="gallery"
+    aria-label={`${label}. Scroll sideways or use the arrow keys.`}
+    data-gallery-track
+  >
+    <ol class="gallery__list">
+      {items.map((item, i) => (
+        <li class:list={['gallery__item', `gallery__item--${item.format ?? 'portrait'}`]} data-gallery-item>
+          <Plate
+            photo={item.photo}
+            ratio={RATIOS[item.format ?? 'portrait']}
+            focal={item.focal}
+            n={startAt + i}
+            caption={item.caption}
+            sizes={item.format === 'landscape' || item.format === 'wide' ? '(min-width: 768px) 60vw, 90vw' : '(min-width: 768px) 36vw, 80vw'}
+            capNative={false}
+            zoom
+          />
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="wrap"><div class="gallery__rule" aria-hidden="true"><span class="gallery__bar-ind" data-gallery-ind style={`width:${100 / total}%`}></span></div></div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-gallery-track]');
+    const items = [...root.querySelectorAll<HTMLElement>('[data-gallery-item]')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-gallery-next]');
+    const cur = root.querySelector<HTMLElement>('[data-gallery-current]');
+    const ind = root.querySelector<HTMLElement>('[data-gallery-ind]');
+    const controls = root.querySelector<HTMLElement>('[data-gallery-controls]');
+    if (!track || !items.length) return;
+    controls?.removeAttribute('hidden');
+
+    let index = 0;
+    // the list's inline padding equals the first item's offset (scroll-padding can't be read back resolved)
+    const padLeft = () => items[0]!.offsetLeft;
+    const current = () => {
+      const x = track.scrollLeft + padLeft() + 4;
+      let best = 0;
+      items.forEach((it, i) => { if (it.offsetLeft <= x) best = i; });
+      // at the end of the track, the last item counts as current
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) best = items.length - 1;
+      return best;
+    };
+    const render = () => {
+      index = current();
+      if (cur) cur.textContent = String(index + 1).padStart(2, '0');
+      if (ind) ind.style.transform = `translateX(${index * 100}%)`;
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    const go = (i: number) => {
+      const t = items[Math.max(0, Math.min(items.length - 1, i))];
+      if (!t) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: t.offsetLeft - padLeft(), behavior: reduce ? 'auto' : 'smooth' });
+    };
+    prev?.addEventListener('click', () => go(index - 1));
+    next?.addEventListener('click', () => go(index + 1));
+    track.addEventListener('keydown', (e) => {
+      const map: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: items.length - 1 };
+      if (e.key in map) { e.preventDefault(); go(map[e.key]!); }
+    });
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }, { passive: true });
+    window.addEventListener('resize', render, { passive: true });
+    render();
+  });
+</script>
+
+<style>
+  .gallery { --h: clamp(20rem, 34vw, 34rem); }
+  .gallery__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .gallery__count {
+    margin: 0; font-family: var(--font-display); font-stretch: 112%; font-weight: 600;
+    font-size: 0.8125rem; letter-spacing: 0.12em; color: var(--fg-muted);
+  }
+  .gallery__count b { color: var(--fg); font-weight: 700; }
+  .gallery__ctrl { display: flex; gap: 0.5rem; }
+  .gallery__btn {
+    width: 3.25rem; height: 3.25rem; display: grid; place-items: center;
+    background: none; color: var(--fg); border: 1px solid var(--color-limestone-line); border-radius: var(--radius);
+    transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+  }
+  .gallery__btn:hover:not(:disabled) { background: var(--color-limestone); color: var(--color-forged-black); }
+  .gallery__btn:disabled { opacity: 0.35; cursor: default; }
+
+  .gallery__track {
+    position: relative;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    scroll-padding-inline: var(--inline-pad);
+  }
+  .gallery__track::-webkit-scrollbar { display: none; }
+  .gallery__track:focus-visible { outline-offset: -3px; }
+  .gallery__list {
+    display: flex; align-items: flex-start; gap: var(--col-gap);
+    width: max-content; padding-inline: var(--inline-pad-vw);
+  }
+  .gallery__item { flex: none; scroll-snap-align: start; }
+  .gallery__item :global(.plate__media) { height: var(--h); aspect-ratio: auto; }
+  .gallery__item--portrait { width: calc(var(--h) * 0.8); }
+  .gallery__item--landscape { width: calc(var(--h) * 1.5); }
+  .gallery__item--square { width: var(--h); }
+  .gallery__item--wide { width: calc(var(--h) * 16 / 9); }
+  .gallery__item :global(.caption) { border-top: 1px solid var(--rule); margin-top: 0.75rem; }
+
+  .gallery__rule {
+    position: relative; height: 9px; margin-top: 2rem; color: var(--rule);
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+  }
+  .gallery__bar-ind {
+    position: absolute; left: 0; bottom: 0; height: 3px; background: var(--color-smoked-oak);
+    transition: transform var(--motion-normal) var(--ease-premium);
+  }
+
+  @media (max-width: 767.98px) {
+    .gallery { --h: auto; }
+    .gallery__item :global(.plate__media) { height: auto; }
+    .gallery__item--portrait :global(.plate__media) { aspect-ratio: 4 / 5; }
+    .gallery__item--landscape :global(.plate__media) { aspect-ratio: 3 / 2; }
+    .gallery__item--square :global(.plate__media) { aspect-ratio: 1; }
+    .gallery__item--wide :global(.plate__media) { aspect-ratio: 16 / 9; }
+    .gallery__item--portrait { width: min(78vw, 22rem); }
+    .gallery__item--square { width: min(78vw, 22rem); }
+    .gallery__item--landscape, .gallery__item--wide { width: calc(100vw - 2 * var(--page-gutter)); }
+  }
+</style>

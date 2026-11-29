@@ -1,0 +1,287 @@
+---
+/**
+ * /recovery — the warm room of the site. Umber ground throughout, Instrument Serif roman at
+ * display size, slower pacing, generous space.
+ * Sheets: 01 arrival (the sauna, the reference photograph) · 02 the sauna · 03 the cold plunge
+ *         · 04 in the club's own words · 05 access + your pace · 06 footer.
+ * Plates: PL.00 sauna (frame + lamp) · 01 sauna with members · 02 plunge (frame) · 03 plunge with
+ *         member. Framed: 2. (sauna-corner was removed: it is the same photograph as the hero.)
+ * NO medical, therapeutic or performance claims in new copy. The original claims appear only in
+ * sheet 04, verbatim and attributed. Unknown specs (temperature, capacity, session length,
+ * booking rules, brands) are not stated; the page says to ask the team.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Datum from '../components/Datum.astro';
+import Plate from '../components/Plate.astro';
+import { photos } from '../data/photos';
+import { recoveryFacilities, recoveryOriginal } from '../data/recovery';
+import { recoveryAddOn } from '../data/membership';
+import { phone, telHref } from '../data/contact';
+import { enquireHref } from '../data/navigation';
+import { formatRand } from '../lib/format';
+
+const TOTAL = 6;
+const sauna = recoveryFacilities.find((f) => f.id === 'sauna')!;
+const plunge = recoveryFacilities.find((f) => f.id === 'cold-plunge')!;
+const article = await getEntry('journal', 'cold-plunge');
+const articleHref = article ? `/journal/${article.id}` : '/journal';
+
+const title = 'Recovery — The Workout Warehouse';
+const description =
+  'The Recovery Zone at The Workout Warehouse, Howick: a far-infrared sauna and a cold plunge bath, with unlimited access as an add-on to your monthly membership.';
+---
+<BaseLayout {title} {description} path="/recovery" headerOverlay sheets={TOTAL} footerCta={false} ogImage={photos.saunaEmpty.src} ogImageAlt={photos.saunaEmpty.alt}>
+
+  <!-- 01 · Arrival: the reference photograph -->
+  <section class="ground--umber grain rc-open" aria-labelledby="recovery-title">
+    <div class="wrap">
+      <Datum n={1} label="Recovery Zone" total={TOTAL} tone="ember" />
+      <div class="grid rc-open__grid">
+        <div class="rc-open__text">
+          <h1 class="t-serif-display rc-open__title" id="recovery-title">
+            <span class="line-reveal"><span><span>Training is only</span></span><span><span>half the journey.</span></span></span>
+          </h1>
+          <p class="rc-open__lede fade-in">A far-infrared sauna and a cold plunge bath, under the same roof as the gym floor. Warm first, then cold. Or simply warm.</p>
+          <p class="t-label rc-open__where">Recovery Zone · 29 Bell Street, Howick</p>
+        </div>
+        <div class="rc-open__plate">
+          <Plate photo={photos.saunaEmpty} ratio="4/5" n={0} caption="The far-infrared sauna, lit" sizes="(min-width: 1024px) 46vw, 100vw" frame lamp priority />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · The sauna -->
+  <section class="section section--slow rc-flat rc-sauna" id="sauna" aria-labelledby="sauna-title">
+    <div class="wrap">
+      <Datum n={2} label="Warm" total={TOTAL} tone="ember" />
+      <div class="grid rc-sauna__grid">
+        <h2 class="t-serif-display rc-h2 rc-sauna__title" id="sauna-title" data-reveal>{sauna.name}.</h2>
+        <div class="rc-sauna__text">
+          <p class="rc-body">{sauna.description}</p>
+          <p class="rc-body rc-muted">Sit as long as feels right, then step out. It is there whenever the club is open; ask the team on your first visit and they will show you how it works.</p>
+        </div>
+        <div class="rc-sauna__a">
+          <Plate photo={photos.saunaMembers} ratio="4/5" n={1} caption="Two members, in the warmth" sizes="(min-width: 1024px) 46vw, (min-width: 768px) 60vw, 100vw" reveal />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · The cold plunge -->
+  <section class="section section--slow ground--umber rc-plunge" id="plunge" aria-labelledby="plunge-title">
+    <div class="wrap">
+      <Datum n={3} label="Cold" total={TOTAL} tone="ember" />
+      <div class="grid rc-plunge__grid">
+        <div class="rc-plunge__a">
+          <Plate photo={photos.plungeEmpty} ratio="4/5" n={2} caption="The cold plunge, against the brick" sizes="(min-width: 1024px) 36vw, 100vw" frame reveal />
+        </div>
+        <div class="rc-plunge__text">
+          <h2 class="t-serif-display rc-h2" id="plunge-title" data-reveal>Cold plunge.</h2>
+          <p class="rc-body">{plunge.description}</p>
+          <p class="rc-body rc-muted">In, breathe, out. Take the step slowly and keep your first visits short.</p>
+          <a class="rc-article" href={articleHref}>
+            <span class="t-label rc-article__kicker">From the journal{article && ` · ${article.data.readTime}`}</span>
+            <span class="rc-article__title">{article?.data.title ?? 'Why Cold Plunges Are Changing the Game'}</span>
+            <span class="rc-article__go"><span>Read the article</span><span class="arrow" aria-hidden="true"></span></span>
+          </a>
+        </div>
+        <div class="rc-plunge__b">
+          <Plate photo={photos.plungeMember} ratio="4/5" focal="62% 45%" n={3} caption="A member, mid-plunge" sizes="(min-width: 1024px) 22vw, 60vw" reveal />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · In the club's own words (original copy, verbatim and attributed) -->
+  <section class="section section--slow rc-flat rc-words" aria-labelledby="words-title">
+    <div class="wrap">
+      <Datum n={4} label="In our own words" total={TOTAL} tone="ember" />
+      <div class="grid rc-words__grid">
+        <div class="rc-words__head">
+          <h2 class="t-label rc-words__label" id="words-title">As first published by the club</h2>
+          <p class="rc-small rc-muted">The Recovery Zone as the club described it on its original website, quoted as written.</p>
+        </div>
+        <figure class="rc-words__main">
+          <blockquote>
+            <p class="rc-quote">“{recoveryOriginal.body}”</p>
+          </blockquote>
+          <figcaption class="t-label rc-cite">{recoveryOriginal.eyebrow} · original home page</figcaption>
+        </figure>
+        <div class="rc-words__lists">
+          <figure>
+            <blockquote>
+              <ul class="rc-orig">
+                {recoveryFacilities.map((f) => (
+                  <li><b>{f.id === 'sauna' ? 'Far-Infrared Sauna' : 'Cold Plunge Bath'}</b> “{f.originalIndex}”</li>
+                ))}
+              </ul>
+            </blockquote>
+            <figcaption class="t-label rc-cite">Original home page</figcaption>
+          </figure>
+          <figure>
+            <blockquote>
+              <p class="rc-orig-p">“{recoveryOriginal.addOnIntro}”</p>
+              <ul class="rc-orig">
+                {recoveryFacilities.map((f) => <li>“{f.originalMembership}”</li>)}
+              </ul>
+              <p class="rc-orig-p">“{recoveryOriginal.addOnClose}”</p>
+            </blockquote>
+            <figcaption class="t-label rc-cite">Original membership page · Add-on</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Access + your pace -->
+  <section class="section section--slow ground--umber grain rc-access" id="access" aria-labelledby="access-title">
+    <span id="pricing" class="rc-alias" aria-hidden="true"></span>
+    <div class="wrap">
+      <Datum n={5} label="Access" total={TOTAL} tone="ember" />
+      <div class="grid rc-access__grid">
+        <div class="rc-access__price">
+          <h2 class="t-serif-display rc-h2" id="access-title">{recoveryAddOn.name}.</h2>
+          <p class="rc-rate">
+            <span class="rc-rate__amount t-num">{formatRand(recoveryAddOn.price.amount)}</span>
+            <span class="rc-rate__per">{recoveryAddOn.price.per}<br />{recoveryAddOn.terms}</span>
+          </p>
+        </div>
+        <div class="rc-access__how">
+          <h3 class="t-label rc-step-label">How to add it</h3>
+          <ol class="rc-steps">
+            <li><span class="rc-steps__n">i.</span><span>It is an add-on to a monthly membership, for the sauna and the cold plunge.</span></li>
+            <li><span class="rc-steps__n">ii.</span><span>Add it when you join, or to the membership you already have. Ask at the front desk, call or send an enquiry.</span></li>
+            <li><span class="rc-steps__n">iii.</span><span>The team will show you the room on your first visit.</span></li>
+          </ol>
+          <div class="rc-cta">
+            <a class="btn btn--primary" href={enquireHref} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+            <a class="btn btn--secondary" href="/membership#recovery"><span>Discover Membership</span><span class="arrow" aria-hidden="true"></span></a>
+          </div>
+          <p class="rc-small rc-muted rc-call">Or call <a class="link" href={telHref(phone)} data-track="call">{phone.display}</a>.</p>
+        </div>
+        <aside class="rc-pace" aria-labelledby="pace-title">
+          <h3 class="t-serif t-serif--sm rc-pace__title" id="pace-title">At your own pace.</h3>
+          <p class="rc-small">Heat and cold affect everyone differently. Go gently, stop whenever you want to, and drink water. If you have a health condition, are pregnant or are unsure, check with the team and your doctor before you use the sauna or the plunge.</p>
+          <p class="rc-small rc-muted">Session guidance and house rules for the Recovery Zone will be published here. Until then, the team on the floor will talk you through it.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rc-alias { position: absolute; top: 0; }
+  .rc-flat { --bg: var(--color-umber); --rule: rgb(240 165 91 / 0.24); --accent-text: var(--color-ember); background: var(--color-umber); color: var(--fg); }
+  .rc-muted { color: var(--text-secondary); }
+  .rc-body { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.8; max-width: 30rem; }
+  .rc-small { font-size: 0.9375rem; line-height: 1.75; }
+  .rc-h2 { font-size: clamp(2.75rem, 5.6vw, 6.25rem); color: var(--color-limestone); margin-bottom: 2rem; }
+
+  /* 01 Arrival */
+  .rc-open { padding: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)) 0 calc(var(--section-space) * 0.5); }
+  .rc-open :global(.datum) { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .rc-open__grid { row-gap: 3rem; }
+  .rc-open__title { font-size: clamp(3rem, 7.2vw, 8.5rem); line-height: 0.98; color: var(--color-limestone); }
+  .rc-open__title .line-reveal > span { padding-bottom: 0.08em; }
+  .rc-open__lede { margin: 2rem 0 0; max-width: 26rem; color: var(--text-secondary); font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.8; }
+  .rc-open__where { margin-top: 2.5rem; color: rgb(241 232 219 / 0.68); }
+  .rc-open__plate :global(.plate) { margin-inline: auto; }
+  @media (min-width: 768px) {
+    .rc-open__text { grid-column: 1 / -1; }
+    .rc-open__plate { grid-column: 2 / 8; }
+  }
+  @media (min-width: 1024px) {
+    .rc-open__grid { align-items: end; }
+    .rc-open__text { grid-column: 1 / 7; grid-row: 1; position: relative; z-index: 1; padding-bottom: 2rem; }
+    .rc-open__plate { grid-column: 7 / 13; grid-row: 1; }
+    .rc-open__plate :global(.plate) { margin-right: 0; }
+  }
+
+  /* 02 Sauna */
+  .rc-sauna__grid { row-gap: 2.5rem; }
+  .rc-sauna__text .rc-body + .rc-body { margin-top: 1.5rem; }
+  @media (min-width: 768px) {
+    .rc-sauna__title { grid-column: 1 / -1; }
+    .rc-sauna__text { grid-column: 4 / -1; }
+    .rc-sauna__a { grid-column: 1 / 6; }
+  }
+  @media (min-width: 1024px) {
+    .rc-sauna__grid { row-gap: 5rem; }
+    .rc-sauna__title { grid-column: 1 / 9; grid-row: 1; }
+    .rc-sauna__a { grid-column: 2 / 8; grid-row: 2; }
+    .rc-sauna__text { grid-column: 9 / 13; grid-row: 2; align-self: start; padding-top: 3rem; }
+  }
+
+  /* 03 Plunge */
+  .rc-plunge__grid { row-gap: 3rem; }
+  .rc-plunge__text .rc-body + .rc-body { margin-top: 1.5rem; }
+  .rc-plunge__b { width: 58%; }
+  .rc-article {
+    display: grid; gap: 0.5rem; margin-top: 3rem; padding: 1.5rem 0; max-width: 30rem;
+    border-block: 1px solid var(--rule); text-decoration: none; color: var(--fg);
+  }
+  .rc-article__kicker { color: var(--color-ember); }
+  .rc-article__title { font-family: var(--font-editorial); font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.1; }
+  .rc-article__go { display: inline-flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 0.9375rem; min-height: var(--tap); }
+  @media (hover: hover) { .rc-article:hover .arrow { transform: translateX(4px); } .rc-article:hover .rc-article__title { color: var(--color-smoked-oak); } }
+  @media (min-width: 768px) {
+    .rc-plunge__a { grid-column: 1 / 5; }
+    .rc-plunge__text { grid-column: 5 / -1; align-self: center; }
+    .rc-plunge__b { grid-column: 5 / 8; width: auto; }
+  }
+  @media (min-width: 1024px) {
+    .rc-plunge__a { grid-column: 1 / 6; grid-row: 1 / 3; }
+    .rc-plunge__text { grid-column: 7 / 12; grid-row: 1; align-self: start; padding-top: 4rem; }
+    .rc-plunge__b { grid-column: 7 / 10; grid-row: 2; align-self: start; margin-top: 1rem; }
+  }
+
+  /* 04 Own words */
+  .rc-words__grid { row-gap: 3rem; }
+  .rc-words__label { color: var(--color-ember); margin-bottom: 0.75rem; }
+  .rc-words__head .rc-small { max-width: 22rem; }
+  .rc-quote { font-family: var(--font-editorial); font-size: clamp(1.75rem, 3.2vw, 3.25rem); line-height: 1.18; color: var(--color-limestone); text-wrap: pretty; }
+  .rc-cite { display: block; margin-top: 1.25rem; color: rgb(241 232 219 / 0.6); }
+  .rc-words__lists { display: grid; gap: 2.5rem; }
+  .rc-orig { border-top: 1px solid var(--rule); }
+  .rc-orig li { padding: 0.8rem 0; border-bottom: 1px solid var(--rule); color: var(--text-secondary); line-height: 1.6; }
+  .rc-orig b { display: block; color: var(--fg); font-weight: 600; }
+  .rc-orig-p { color: var(--text-secondary); line-height: 1.7; margin: 0.9rem 0; }
+  @media (min-width: 768px) {
+    .rc-words__head { grid-column: 1 / 4; }
+    .rc-words__main { grid-column: 4 / -1; }
+    .rc-words__lists { grid-column: 4 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+  }
+  @media (min-width: 1024px) {
+    .rc-words__head { grid-column: 1 / 4; }
+    .rc-words__main { grid-column: 5 / 13; }
+    .rc-words__lists { grid-column: 5 / 13; column-gap: 3rem; margin-top: 1rem; }
+  }
+
+  /* 05 Access */
+  .rc-access__grid { row-gap: 3.5rem; }
+  .rc-rate { display: flex; align-items: flex-end; gap: 1.25rem; margin: 0; }
+  .rc-rate__amount { font-family: var(--font-editorial); font-size: clamp(5rem, 11vw, 10rem); line-height: 0.8; color: var(--color-ember); }
+  .rc-rate__per { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.45; padding-bottom: 0.4rem; }
+  .rc-step-label { color: var(--color-ember); padding-bottom: 0.75rem; border-bottom: 1px solid var(--rule); }
+  .rc-steps li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.5rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); line-height: 1.6; }
+  .rc-steps__n { font-family: var(--font-editorial); font-style: italic; font-size: 1.25rem; line-height: 1.3; color: var(--color-ember); }
+  .rc-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .rc-call { margin-top: 1rem; }
+  .rc-pace { border-top: 1px solid var(--rule); padding-top: 1.75rem; }
+  .rc-pace__title { margin-bottom: 1rem; }
+  .rc-pace .rc-small { max-width: 30rem; }
+  .rc-pace .rc-small + .rc-small { margin-top: 1rem; }
+  @media (min-width: 768px) {
+    .rc-access__price { grid-column: 1 / -1; }
+    .rc-access__how { grid-column: 1 / 5; }
+    .rc-pace { grid-column: 5 / -1; align-self: start; border-top: 0; border-left: 1px solid var(--rule); padding: 0 0 0 1.75rem; }
+  }
+  @media (min-width: 1024px) {
+    .rc-access__price { grid-column: 1 / 7; grid-row: 1; }
+    .rc-access__how { grid-column: 8 / 13; grid-row: 1 / 3; }
+    .rc-pace { grid-column: 1 / 6; grid-row: 2; align-self: end; border-left: 0; border-top: 1px solid var(--rule); padding: 1.75rem 0 0; }
+  }
+  @media (max-width: 479.98px) { .rc-cta .btn { width: 100%; } }
+</style>

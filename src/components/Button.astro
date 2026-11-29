@@ -1,0 +1,62 @@
+---
+/**
+ * Button / link-button. Renders <a> when `href` is given, otherwise <button>.
+ * Variants: primary (oak fill) · secondary (outline) · ink (black fill on light) · text (link with arrow).
+ * Copy rules: "Enquire", "Discover Membership", "Explore the Club" (hero). No pills.
+ *
+ * <Button href="/membership" arrow>Discover Membership</Button>
+ * <Button variant="secondary" href="tel:+27715043101" track="call">071 504 3101</Button>
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Track = 'call' | 'email' | 'whatsapp' | 'directions' | 'enquiry';
+export interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'ink' | 'text';
+  size?: 'sm' | 'md' | 'lg';
+  block?: boolean;
+  arrow?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  loading?: boolean;
+  /** Analytics event name (no personal data is sent). */
+  track?: Track;
+  /** Opens in a new tab with rel=noopener (external links). */
+  external?: boolean;
+  class?: string;
+  id?: string;
+  'aria-label'?: string;
+  'aria-controls'?: string;
+  'aria-expanded'?: HTMLAttributes<'button'>['aria-expanded'];
+}
+
+const {
+  href, variant = 'primary', size = 'md', block = false, arrow = false, type = 'button',
+  disabled = false, loading = false, track, external = false, class: cls, ...rest
+} = Astro.props;
+
+const classes = variant === 'text'
+  ? ['link-arrow', cls]
+  : ['btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, block && 'btn--block', cls];
+---
+{href ? (
+  <a
+    class:list={classes}
+    href={disabled ? undefined : href}
+    aria-disabled={disabled ? 'true' : undefined}
+    data-track={track}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener' : undefined}
+    {...rest}
+  ><span><slot /></span>{arrow && <span class="arrow" aria-hidden="true"></span>}</a>
+) : (
+  <button
+    class:list={classes}
+    type={type}
+    disabled={disabled}
+    data-loading={loading ? '' : undefined}
+    aria-busy={loading ? 'true' : undefined}
+    data-track={track}
+    {...rest}
+  ><span><slot /></span>{arrow && <span class="arrow" aria-hidden="true"></span>}</button>
+)}

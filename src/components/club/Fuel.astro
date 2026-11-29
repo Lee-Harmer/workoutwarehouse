@@ -1,0 +1,124 @@
+---
+/**
+ * /the-club · 04 Fuel — Limestone. The original "Fuel & Refresh" section in full: the coffee shop
+ * and FitChef, every heading, line, checklist item and "Available In-Store" tag, verbatim from
+ * src/data/amenities.ts. Two facing "menus": coffee (portrait plates) and FitChef (landscape set).
+ * The roaster visible in PL. 08 is not named (unconfirmed partner, P-36).
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { coffeeShop, fitChef, fuelCopy } from '../../data/amenities';
+import { TOTAL } from './chapters';
+---
+<section class="section ground--limestone fuel" id="fuel" aria-labelledby="fuel-title">
+  <div class="wrap">
+    <Datum n={4} label={fuelCopy.eyebrow} total={TOTAL} />
+    <div class="grid fuel__head">
+      <h2 class="t-display fuel__title" id="fuel-title" data-reveal>{fuelCopy.heading}.</h2>
+      <p class="fuel__intro t-muted" data-reveal data-reveal-delay="1">A coffee shop at the front and FitChef meals in the fridge, so the session doesn’t end with an errand.</p>
+    </div>
+
+    <div class="grid fuel__grid">
+      <!-- Coffee shop -->
+      <article class="menu menu--coffee" aria-labelledby="coffee-title">
+        <div class="coffee__plates">
+          <div class="coffee__a">
+            <Plate photo={photos.latte} ratio="4/5" n={8} caption="Coffee shop, the counter" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 44vw, 82vw" frame reveal zoom />
+          </div>
+          <div class="coffee__b">
+            <Plate photo={photos.smoothie} ratio="3/4" focal="55% 40%" n={9} caption="A smoothie, off the Refuel menu" sizes="(min-width: 1024px) 19vw, (min-width: 768px) 22vw, 46vw" reveal />
+          </div>
+        </div>
+        <div class="menu__text">
+          <p class="t-label t-label--oak menu__eyebrow">{coffeeShop.eyebrow}</p>
+          <h3 class="t-h3 menu__title" id="coffee-title">{coffeeShop.heading}</h3>
+          <p class="menu__body">{coffeeShop.body}</p>
+          <ul class="menu__list">
+            {coffeeShop.points.map((pt) => <li>{pt}</li>)}
+          </ul>
+          <p class="menu__tag t-label">{coffeeShop.tag}</p>
+        </div>
+      </article>
+
+      <!-- FitChef -->
+      <article class="menu menu--chef" aria-labelledby="chef-title">
+        <div class="chef__plates">
+          <div class="chef__a">
+            <Plate photo={photos.fitchefDisplay} ratio="3/2" n={10} caption="FitChef meals, in store" sizes="(min-width: 1024px) 45vw, (min-width: 768px) 50vw, 100vw" reveal zoom />
+          </div>
+          <div class="chef__b">
+            <Plate photo={photos.fitchefCurry} ratio="1/1" focal="60% 45%" n={11} caption="A lean meal" sizes="(min-width: 1024px) 13vw, (min-width: 768px) 16vw, 31vw" reveal />
+          </div>
+          <div class="chef__c">
+            <Plate photo={photos.fitchefBulk} ratio="1/1" focal="45% 60%" n={12} caption="A bulk meal" sizes="(min-width: 1024px) 13vw, (min-width: 768px) 16vw, 31vw" reveal />
+          </div>
+          <div class="chef__d">
+            <Plate photo={photos.fitchefLaunch} ratio="1/1" focal="50% 40%" n={13} caption="FitChef, at the club" sizes="(min-width: 1024px) 13vw, (min-width: 768px) 16vw, 31vw" reveal />
+          </div>
+        </div>
+        <div class="menu__text">
+          <p class="t-label t-label--oak menu__eyebrow">{fitChef.eyebrow}</p>
+          <h3 class="t-h3 menu__title" id="chef-title">{fitChef.heading}</h3>
+          <p class="menu__body">{fitChef.body}</p>
+          <ul class="menu__list">
+            {fitChef.points.map((pt) => <li>{pt}</li>)}
+          </ul>
+          <p class="menu__tag t-label">{fitChef.tag}</p>
+          <a class="link-arrow menu__more" href="/journal/nutrition"><span>Read: what to eat around training</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fuel__head { margin-bottom: clamp(3rem, 6vw, 5.5rem); align-items: end; }
+  .fuel__intro { margin: 1.25rem 0 0; max-width: 26rem; }
+
+  .menu + .menu { margin-top: 5rem; }
+  .menu__text { margin-top: 2.25rem; max-width: 32rem; }
+  .menu__eyebrow { margin-bottom: 0.75rem; }
+  .menu__title { margin-bottom: 1.25rem; }
+  .menu__body { font-size: var(--type-lede); line-height: 1.55; font-weight: 500; }
+  .menu__list { margin-top: 1.75rem; border-top: 1px solid var(--rule-strong); }
+  .menu__list li {
+    display: grid; grid-template-columns: 1.5rem 1fr; padding: 0.75rem 0; border-bottom: 1px solid var(--rule);
+    font-size: 0.9375rem; line-height: 1.5;
+  }
+  .menu__list li::before { content: ""; width: 0.75rem; height: 1px; margin-top: 0.75em; background: var(--color-oak-ink); }
+  .menu__tag { margin-top: 1.25rem; color: var(--accent-text); display: flex; align-items: center; gap: 0.75rem; }
+  .menu__tag::before { content: ""; width: 6px; height: 6px; background: var(--color-oak-ink); flex: none; }
+  .menu__more { margin-top: 1.75rem; }
+
+  .coffee__plates { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .coffee__a { grid-column: 1 / 11; grid-row: 1; }
+  .coffee__b { grid-column: 7 / 13; grid-row: 1; align-self: end; margin-bottom: -5rem; position: relative; z-index: 1; }
+  .coffee__b :global(.plate__media) { outline: 6px solid var(--bg); }
+  .menu--coffee .menu__text { margin-top: 6.5rem; }
+
+  .chef__plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+  .chef__a { grid-column: 1 / -1; }
+  .chef__plates :global(.caption) { font-size: 0.75rem; }
+
+  @media (max-width: 767.98px) {
+    .coffee__a :global(.caption) { max-width: 55%; }
+    .chef__b :global(.caption span:last-child), .chef__c :global(.caption span:last-child), .chef__d :global(.caption span:last-child) { display: none; }
+  }
+
+  @media (min-width: 768px) {
+    .fuel__title { grid-column: 1 / 6; }
+    .fuel__intro { grid-column: 6 / -1; margin: 0; }
+    .menu--coffee { grid-column: 1 / 5; }
+    .menu--chef { grid-column: 5 / -1; padding-left: 1rem; }
+    .menu + .menu { margin-top: 0; }
+    .coffee__plates .coffee__a :global(.caption) { max-width: 55%; }
+  }
+  @media (min-width: 1024px) {
+    .fuel__title { grid-column: 1 / 8; }
+    .fuel__intro { grid-column: 9 / 13; }
+    .fuel__grid { align-items: start; }
+    .menu--coffee { grid-column: 1 / 6; }
+    .menu--chef { grid-column: 7 / 13; padding-left: 0; margin-top: 9rem; }
+  }
+</style>

@@ -1,0 +1,262 @@
+---
+/**
+ * /journal/[slug] — article template. Composition: a magazine reading page on Limestone. Header
+ * with category / date / read time, the original H1 line breaks, the original excerpt as the
+ * standfirst, and a real photograph (the originals used stock heroes; swapped, see notes). The
+ * body is the Markdown from src/content/journal rendered as is (never edited) in a 66ch measure
+ * beside a quiet sticky rail. The article's own closing italic line is the one serif pull element.
+ * Then the "not medical advice" note, the original CTA on Forged Black, and previous / next.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Datum from '../../components/Datum.astro';
+import Plate from '../../components/Plate.astro';
+import { photos, type PhotoKey } from '../../data/photos';
+import { articleDisclaimer } from '../../data/journal';
+import { business } from '../../data/business';
+import { siteConfig } from '../../config/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('journal')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null, index: i + 1, total: all.length },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'journal'>;
+  prev: CollectionEntry<'journal'> | null;
+  next: CollectionEntry<'journal'> | null;
+  index: number;
+  total: number;
+}
+const { entry, prev, next, index, total } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const photo = d.heroPhoto && d.heroPhoto in photos ? photos[d.heroPhoto as PhotoKey] : null;
+const landscape = photo ? photo.src.width > photo.src.height : false;
+/* Plate captions for the swapped-in real photographs (the originals used stock images). */
+const captions: Partial<Record<PhotoKey, string>> = {
+  plungeMember: 'The cold plunge, Recovery Zone',
+  fitchefDisplay: 'FitChef meals, in store',
+  pilatesOverhead: 'Pilates in one of the private studios',
+};
+const caption = photo ? captions[d.heroPhoto as PhotoKey] ?? d.category : undefined;
+
+/* The listing title sometimes extends the H1 (I-13): show only the extension, as a subtitle. */
+const subtitle = d.dek !== d.title && d.dek.startsWith(d.title) ? d.dek.slice(d.title.length).replace(/^\s*[—–-]\s*/, '') : null;
+
+const iso = d.date.toISOString().slice(0, 10);
+const base = siteConfig.url.replace(/\/$/, '');
+const path = `/journal/${entry.id}`;
+const ldImage = photo ? new URL((await getImage({ src: photo.src, width: Math.min(photo.src.width, 1200), format: 'jpg' })).src, base + '/').href : undefined;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: iso,
+  articleSection: d.category,
+  inLanguage: siteConfig.lang,
+  author: { '@type': 'Organization', name: d.author },
+  publisher: { '@type': 'Organization', name: business.name, url: `${base}/` },
+  mainEntityOfPage: `${base}${path}`,
+  ...(ldImage ? { image: ldImage } : {}),
+};
+
+const recoveryLink = d.category === 'Recovery';
+---
+<BaseLayout
+  title={d.seoTitle}
+  description={d.description}
+  path={path}
+  ogType="article"
+  ogImage={photo?.src}
+  ogImageAlt={photo?.alt}
+  jsonLd={jsonLd}
+  sheets={total}
+  footerCta={!d.cta.href.startsWith('/contact')}
+>
+  <article class="ground--limestone piece" aria-labelledby="article-title">
+    <header class="section piece__head">
+      <div class="wrap">
+        <a class="back" href="/journal"><span class="arrow arrow--left" aria-hidden="true"></span><span>Back to the Journal</span></a>
+        <Datum n={index} label={`Journal · ${d.category}`} total={total} />
+        <div class:list={['grid', 'head', { 'head--land': landscape }]}>
+          <div class="head__text">
+            <p class="t-label meta">
+              <span class="meta__cat">{d.category}</span>
+              <time datetime={iso}>{d.dateDisplay}</time>
+              <span>{d.readTime}</span>
+            </p>
+            <h1 class="t-display head__title line-reveal" id="article-title">
+              {d.titleLines.map((l) => <span><span>{l}</span></span>)}
+            </h1>
+            {subtitle && <p class="t-h3 head__sub">{subtitle}</p>}
+            <p class="t-lede head__dek">{d.description}</p>
+            <p class="head__by">By {d.author}</p>
+          </div>
+          {photo && (
+            <div class="head__plate">
+              <Plate
+                photo={photo}
+                ratio={landscape ? '3/2' : '4/5'}
+                n={1}
+                caption={caption}
+                sizes={landscape ? '(min-width: 1024px) 74vw, 100vw' : '(min-width: 1024px) 36vw, (min-width: 768px) 45vw, 100vw'}
+                frame
+                lamp
+                priority
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap piece__body">
+      <div class="grid body">
+        <aside class="rail" aria-label="About this article">
+          <dl class="rail__list">
+            <div><dt class="t-label t-label--muted">Section</dt><dd>{d.category}</dd></div>
+            <div><dt class="t-label t-label--muted">Published</dt><dd><time datetime={iso}>{d.dateDisplay}</time></dd></div>
+            <div><dt class="t-label t-label--muted">Reading</dt><dd>{d.readTime}</dd></div>
+          </dl>
+        </aside>
+        <div class="prose">
+          <Content />
+        </div>
+        <p class="disclaimer t-small">{articleDisclaimer.text}</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="section ground--black cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="grid cta__grid">
+        <h2 class="t-h2 cta__title" id="cta-title">{d.cta.heading}</h2>
+        <div class="cta__side">
+          <p class="t-lede cta__body">{d.cta.body}</p>
+          <div class="cta__actions">
+            <a class="btn btn--primary" href={d.cta.href}><span>{d.cta.label}</span><span class="arrow" aria-hidden="true"></span></a>
+            {recoveryLink && <a class="link-arrow" href="/membership#recovery"><span>The Recovery Zone add-on</span><span class="arrow" aria-hidden="true"></span></a>}
+          </div>
+        </div>
+      </div>
+
+      <nav class="pn" aria-label="More from the Journal">
+        <div class="pn__cell">
+          {prev && (
+            <a class="pn__link" href={`/journal/${prev.id}`} rel="prev">
+              <span class="t-label t-label--muted"><span class="arrow arrow--left" aria-hidden="true"></span> Previous</span>
+              <span class="pn__title">{prev.data.title}</span>
+              <span class="pn__meta">{prev.data.category} · {prev.data.readTime}</span>
+            </a>
+          )}
+        </div>
+        <div class="pn__cell pn__cell--next">
+          {next ? (
+            <a class="pn__link" href={`/journal/${next.id}`} rel="next">
+              <span class="t-label t-label--muted">Next <span class="arrow" aria-hidden="true"></span></span>
+              <span class="pn__title">{next.data.title}</span>
+              <span class="pn__meta">{next.data.category} · {next.data.readTime}</span>
+            </a>
+          ) : (
+            <a class="pn__link" href="/journal">
+              <span class="t-label t-label--muted">Contents <span class="arrow" aria-hidden="true"></span></span>
+              <span class="pn__title">All articles in the Journal</span>
+              <span class="pn__meta">{total} articles</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .piece__head { padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .back {
+    display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--tap); margin-bottom: 1.5rem;
+    font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--fg);
+  }
+  .back:hover span:last-child { text-decoration: underline; text-decoration-color: var(--accent-text); }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; color: var(--fg-muted); font-size: 0.6875rem; margin: 0 0 1.5rem; }
+  .meta__cat { color: var(--accent-text); }
+
+  .head { row-gap: 2.5rem; align-items: end; }
+  .head__title { font-size: clamp(2.6rem, 6vw, 6.75rem); }
+  .head__sub { margin-top: 1.25rem; color: var(--accent-text); }
+  .head__dek { margin-top: 1.75rem; max-width: 34rem; }
+  .head__by { margin-top: 1.25rem; font-size: 0.875rem; color: var(--fg-muted); }
+  @media (min-width: 768px) {
+    .head__text { grid-column: 1 / 5; }
+    .head__plate { grid-column: 5 / -1; }
+    .head--land .head__text { grid-column: 1 / -1; }
+    .head--land .head__plate { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .head__text { grid-column: 1 / 8; padding-bottom: 3rem; }
+    .head__plate { grid-column: 8 / 13; }
+    .head--land .head__text { grid-column: 1 / 10; padding-bottom: 0; }
+    .head--land .head__plate { grid-column: 3 / 13; }
+  }
+
+  .head--land .head__plate :global(.plate) { margin-left: auto; }
+  .piece__body { padding-bottom: var(--section-space); }
+  .body { row-gap: 2.5rem; border-top: 1px solid var(--rule-strong); padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .rail__list { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+  .rail__list dd { font-size: 0.9375rem; margin-top: 0.2rem; }
+  .prose { max-width: 66ch; }
+  .disclaimer { max-width: 66ch; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--fg-muted); }
+  @media (min-width: 1024px) {
+    .rail { grid-column: 1 / 3; }
+    .rail__list { position: sticky; top: calc(var(--header-h) + 2rem); flex-direction: column; gap: 1.25rem; }
+    .prose, .disclaimer { grid-column: 4 / 11; }
+  }
+  @media (min-width: 1440px) { .prose, .disclaimer { grid-column: 4 / 10; } }
+
+  /* Reading typography for the verbatim Markdown */
+  .prose :global(p) { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.7; margin: 0 0 1.35em; }
+  .prose :global(> p:first-child) { font-size: clamp(1.1875rem, 1.5vw, 1.375rem); line-height: 1.6; font-weight: 500; }
+  .prose :global(h2) {
+    font-family: var(--font-display); text-transform: uppercase; font-weight: 720; font-stretch: 80%;
+    font-size: clamp(1.5rem, 2.4vw, 2.25rem); line-height: 1; letter-spacing: -0.005em;
+    margin: 3.25rem 0 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--rule);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .prose :global(strong) { font-weight: 700; }
+  /* The article's own closing italic line: the one serif pull element (verbatim text) */
+  .prose :global(> p:last-child:has(> em:only-child)) {
+    margin: 3.5rem 0 0; padding-top: 2rem; border-top: 1px solid var(--rule-strong);
+    font-family: var(--font-editorial); font-size: clamp(1.625rem, 2.6vw, 2.375rem); line-height: 1.2; font-weight: 400;
+    color: var(--accent-text);
+  }
+
+  .cta__grid { row-gap: 2rem; align-items: start; }
+  .cta__body { color: var(--fg-muted); max-width: 32rem; }
+  .cta__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; margin-top: 2rem; }
+  @media (min-width: 1024px) {
+    .cta__title { grid-column: 1 / 7; }
+    .cta__side { grid-column: 8 / 13; }
+  }
+
+  .pn { display: grid; grid-template-columns: 1fr; margin-top: clamp(4rem, 8vw, 7rem); border-top: 1px solid var(--rule-strong); }
+  .pn__cell { border-bottom: 1px solid var(--rule); }
+  .pn__cell:empty { display: none; }
+  .pn__link { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.75rem 0; text-decoration: none; color: var(--fg); }
+  .pn__title { font-family: var(--font-display); text-transform: uppercase; font-weight: 720; font-stretch: 80%; font-size: clamp(1.375rem, 2.2vw, 2rem); line-height: 1; }
+  .pn__link:hover .pn__title { color: var(--color-smoked-oak); }
+  .pn__meta { font-size: 0.875rem; color: var(--fg-muted); }
+  @media (min-width: 768px) {
+    .pn { grid-template-columns: 1fr 1fr; }
+    .pn__cell:empty { display: block; }
+    .pn__cell--next { text-align: right; border-left: 1px solid var(--rule); }
+    .pn__cell--next .pn__link { align-items: flex-end; padding-left: 2rem; }
+    .pn__cell:first-child .pn__link { padding-right: 2rem; }
+  }
+</style>

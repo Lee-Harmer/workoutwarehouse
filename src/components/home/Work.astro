@@ -1,0 +1,125 @@
+---
+/**
+ * C · The work — Forged Black. Three alternating features with italic numerals i–iii and three
+ * different plate formats (tall portrait + square detail · square · wide). One timetable link.
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { trainingArea } from '../../data/training';
+import { comingSoon } from '../../data/classes';
+
+const floor = trainingArea('gym-floor');
+const studios = trainingArea('studios');
+const outdoor = trainingArea('outdoor');
+const floorSoon = comingSoon.filter((c) => ['Bodybuilding', 'Powerlifting'].includes(c.name)).map((c) => c.name);
+---
+<section class="section ground--black work" aria-labelledby="work-title">
+  <div class="wrap">
+    <Datum n={3} label="The work" total={9} variant="plain" />
+    <div class="grid work__head">
+      <h2 class="t-display work__title" id="work-title" data-reveal>Strength<br />in motion.</h2>
+      <p class="work__intro t-muted" data-reveal data-reveal-delay="1">Three places to train at one address: the floor, the studios and the covered yard. All group classes are included with your monthly membership.</p>
+    </div>
+
+    <!-- i. The gym floor -->
+    <article class="grid feat feat--floor" aria-labelledby="feat-floor">
+      <div class="feat__media">
+        <Plate photo={photos.deadliftSetup} ratio="4/5" n={2} caption="Lifting platform" sizes="(min-width: 1024px) 42vw, 100vw" reveal zoom />
+        <div class="feat__inset">
+          <Plate photo={photos.hexDumbbells} ratio="1/1" focal="38% 45%" n={3} caption="Hex dumbbells" sizes="(min-width: 1024px) 22vw, 50vw" reveal />
+        </div>
+      </div>
+      <div class="feat__body">
+        <span class="t-numeral" aria-hidden="true">i.</span>
+        <h3 class="t-h3" id="feat-floor">{floor.name}</h3>
+        <p class="feat__lede">Free weights, racks, lifting platforms and cable stations under exposed steel and red brick, with a mezzanine above.</p>
+        <p class="t-muted">In our own words: “{floor.description}”</p>
+        <dl class="feat__spec">
+          <div><dt class="t-label">Coming soon</dt><dd>{floorSoon.join(' · ')}</dd></div>
+        </dl>
+      </div>
+    </article>
+
+    <!-- ii. Two private studios -->
+    <article class="grid feat feat--studio" aria-labelledby="feat-studio">
+      <div class="feat__body">
+        <span class="t-numeral" aria-hidden="true">ii.</span>
+        <h3 class="t-h3" id="feat-studio">{studios.name}</h3>
+        <p class="feat__lede">{studios.description}</p>
+        <p class="t-muted">Timber floors and mirrored walls, away from the main floor. Pilates on Tuesday and Thursday afternoons; Zumba on Monday and Zumba Step on Wednesday evenings. Personal training is available on request.</p>
+      </div>
+      <div class="feat__media">
+        <Plate photo={photos.stepWide} ratio="1/1" focal="45% 60%" n={4} caption="Zumba Step, studio" sizes="(min-width: 1024px) 45vw, 100vw" frame reveal zoom />
+      </div>
+    </article>
+
+    <!-- iii. The outdoor area -->
+    <article class="grid feat feat--yard" aria-labelledby="feat-yard">
+      <div class="feat__media bleed-right">
+        <Plate photo={photos.bootcampWide} ratio="16/9" mobileRatio="4/3" focal="40% 55%" n={5} caption="Bootcamp, covered outdoor training area" sizes="(min-width: 1024px) 80vw, 100vw" reveal />
+      </div>
+      <div class="feat__body">
+        <span class="t-numeral" aria-hidden="true">iii.</span>
+        <h3 class="t-h3" id="feat-yard">{outdoor.name}</h3>
+        <p class="feat__lede">{outdoor.description}</p>
+        <p class="t-muted">Turf under a steel roof, open at the sides. Bootcamp runs here on Monday, Wednesday and Friday at 08:00 and 17:15.</p>
+        <div class="feat__links">
+          <a class="link-arrow" href="/training#timetable"><span>See the full timetable</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .work__head { margin-bottom: clamp(3rem, 6vw, 5.5rem); align-items: end; }
+  .work__intro { margin: 1.5rem 0 0; max-width: 28rem; }
+  .feat { margin-bottom: clamp(5rem, 9vw, 9rem); align-items: center; }
+  .feat:last-child { margin-bottom: 0; }
+  .feat__body { margin-top: 2rem; }
+  .feat__body .t-numeral { display: block; margin-bottom: 1rem; }
+  .feat__body .t-h3 { margin-bottom: 1.25rem; }
+  .feat__lede { font-size: var(--type-lede); line-height: 1.55; font-weight: 500; max-width: 30rem; }
+  .feat__body .t-muted { max-width: 30rem; }
+  .feat__spec { margin-top: 2rem; border-top: 1px solid var(--rule); max-width: 30rem; }
+  .feat__spec div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  .feat__spec dt { color: var(--fg-muted); padding-top: 0.15rem; }
+  .feat__spec dd { font-weight: 600; }
+  .feat__links { margin-top: 1.5rem; }
+
+  .feat--floor .feat__media { position: relative; }
+  .feat__inset { width: 50%; margin: 1.25rem 0 0 auto; position: relative; z-index: 1; }
+  @media (min-width: 768px) { .feat__inset { margin-top: -5.5rem; } }
+  .feat__inset :global(.plate__media) { outline: 10px solid var(--background-primary); }
+  .feat--studio .feat__media { order: -1; }
+  .feat--yard .feat__media { margin-left: calc(-1 * var(--inline-pad-vw)); }
+
+  @media (min-width: 768px) {
+    .work__title { grid-column: 1 / 6; }
+    .work__intro { grid-column: 6 / -1; margin: 0; }
+    .feat--floor .feat__media { grid-column: 1 / 5; }
+    .feat--floor .feat__body { grid-column: 5 / -1; margin-top: 0; padding-left: 1rem; }
+    .feat--studio .feat__media { order: 0; grid-column: 4 / -1; grid-row: 1; }
+    .feat--studio .feat__body { grid-column: 1 / 4; grid-row: 1; margin-top: 0; }
+    .feat--yard .feat__media { grid-column: 1 / -1; margin-left: calc(-1 * var(--inline-pad-vw)); }
+    .feat--yard .feat__body { grid-column: 3 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .work__title { grid-column: 1 / 8; }
+    .work__intro { grid-column: 9 / 13; }
+    .feat--floor { align-items: end; }
+    .feat--floor .feat__media { grid-column: 1 / 8; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .feat--floor .feat__media > :global(.plate) { grid-column: 1 / 6; grid-row: 1; }
+    .feat__inset { grid-column: 5 / 8; grid-row: 1; align-self: end; width: auto; margin: 0 0 -7rem; }
+    .feat--floor .feat__body { grid-column: 9 / 13; padding: 0 0 4rem; }
+    .feat--studio { margin-top: 10rem; }
+    .feat--studio .feat__body { grid-column: 2 / 6; }
+    .feat--studio .feat__media { grid-column: 7 / 13; }
+    .feat--yard { align-items: end; }
+    .feat--yard .feat__media { grid-column: 5 / -1; margin-left: 0; margin-right: calc(-1 * var(--inline-pad-vw)); grid-row: 1; }
+    .feat--yard .feat__media :global(.plate) { max-width: none; }
+    .feat--yard .feat__body { grid-column: 1 / 5; grid-row: 1; margin: 0 0 3.5rem; padding-right: 1rem; }
+    .feat--yard .feat__lede { font-size: 1.125rem; }
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+/**
+ * /journal — the contents page. Composition: an editorial contents page on Limestone. A large
+ * type-led masthead, then the lead article with a tall plate beside a big numeral, then the other
+ * two as ruled entries with small square plates. Listing titles, excerpts, categories, dates and
+ * read times are the original blog card copy (dossier §5), in the original order.
+ *
+ * Sheets: 01 masthead · 02 contents. Plates: PL.01 lead (framed) · PL.02–03 entries.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Datum from '../../components/Datum.astro';
+import Plate from '../../components/Plate.astro';
+import { photos, type PhotoKey } from '../../data/photos';
+import { journalOriginal } from '../../data/journal';
+import { pad2 } from '../../lib/format';
+
+const entries = (await getCollection('journal')).sort((a, b) => a.data.order - b.data.order);
+const lead = entries[0]!;
+const rest = entries.slice(1);
+const photoOf = (key: string | null) => (key && key in photos ? photos[key as PhotoKey] : null);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const TOTAL = 2;
+---
+<BaseLayout
+  title="Journal — The Workout Warehouse"
+  description="Training advice, recovery and food: articles from The Workout Warehouse team in Howick, KZN, on Pilates, cold plunges and eating to train."
+  path="/journal"
+  ogImage={photoOf(lead.data.heroPhoto)?.src}
+  ogImageAlt={photoOf(lead.data.heroPhoto)?.alt}
+  sheets={TOTAL}
+>
+  <section class="section ground--limestone mast" aria-labelledby="journal-title">
+    <div class="wrap">
+      <Datum n={1} label="Journal" total={TOTAL} />
+      <div class="grid mast__grid">
+        <p class="t-label t-label--oak mast__eyebrow">{journalOriginal.heroEyebrow}</p>
+        <h1 class="t-hero mast__title line-reveal" id="journal-title"><span><span>Fuel your</span></span> <span><span>mind &amp; body.</span></span></h1>
+        <p class="t-lede mast__lede fade-in">Training, recovery and food, written by The Workout Warehouse team in Howick. {entries.length} articles so far.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground--limestone contents" aria-labelledby="contents-title">
+    <div class="wrap">
+      <Datum n={2} label={journalOriginal.listEyebrow} total={TOTAL} />
+      <h2 class="t-h3 contents__title" id="contents-title">{journalOriginal.listHeading}</h2>
+
+      <article class="grid lead" aria-labelledby={`t-${lead.id}`}>
+        <div class="lead__plate">
+          {photoOf(lead.data.heroPhoto) && (
+            <Plate photo={photoOf(lead.data.heroPhoto)!} ratio="4/5" n={1} caption={lead.data.category} sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw" frame reveal zoom />
+          )}
+        </div>
+        <div class="lead__text">
+          <span class="lead__no t-num" aria-hidden="true">{pad2(lead.data.order)}</span>
+          <p class="t-label meta">
+            <span class="meta__cat">{lead.data.category}</span>
+            <time datetime={iso(lead.data.date)}>{lead.data.dateDisplay}</time>
+            <span>{lead.data.readTime}</span>
+          </p>
+          <h3 class="t-display lead__title" id={`t-${lead.id}`}>
+            <a href={`/journal/${lead.id}`}>{lead.data.titleLines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</a>
+          </h3>
+          <p class="t-lede lead__dek">{lead.data.description}</p>
+          <a class="link-arrow" href={`/journal/${lead.id}`} aria-label={`${journalOriginal.readLabel}: ${lead.data.title}`}><span>{journalOriginal.readLabel}</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </article>
+
+      <ol class="entries" start="2">
+        {rest.map((e, i) => {
+          const ph = photoOf(e.data.heroPhoto);
+          return (
+            <li class="entry">
+              <article class="grid entry__grid" aria-labelledby={`t-${e.id}`}>
+                <span class="entry__no t-num" aria-hidden="true">{pad2(e.data.order)}</span>
+                <div class="entry__text">
+                  <p class="t-label meta">
+                    <span class="meta__cat">{e.data.category}</span>
+                    <time datetime={iso(e.data.date)}>{e.data.dateDisplay}</time>
+                    <span>{e.data.readTime}</span>
+                  </p>
+                  <h3 class="t-h2 entry__title" id={`t-${e.id}`}><a href={`/journal/${e.id}`}>{e.data.dek}</a></h3>
+                  <p class="entry__dek">{e.data.description}</p>
+                  <a class="link-arrow" href={`/journal/${e.id}`} aria-label={`${journalOriginal.readLabel}: ${e.data.title}`}><span>{journalOriginal.readLabel}</span><span class="arrow" aria-hidden="true"></span></a>
+                </div>
+                {ph && (
+                  <div class="entry__plate">
+                    <Plate photo={ph} ratio="1/1" n={i + 2} caption={e.data.category} sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 66vw" zoom />
+                  </div>
+                )}
+              </article>
+            </li>
+          );
+        })}
+      </ol>
+
+      <nav class="related" aria-label="Elsewhere on the site">
+        <p class="t-label t-label--muted">Elsewhere</p>
+        <ul>
+          <li><a class="link" href="/training#timetable">The class timetable</a></li>
+          <li><a class="link" href="/recovery">The Recovery Zone</a></li>
+          <li><a class="link" href="/the-club#fuel">Coffee &amp; FitChef meals</a></li>
+          <li><a class="link" href="/membership">Membership &amp; pricing</a></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .mast { padding-bottom: clamp(2rem, 5vw, 5rem); }
+  .mast__grid { row-gap: 1.5rem; }
+  .mast__eyebrow { margin: 0; }
+  .mast__title { color: var(--fg); }
+  .mast__lede { color: var(--fg-muted); max-width: 26rem; }
+  @media (min-width: 1024px) {
+    .mast__eyebrow { grid-column: 1 / 13; }
+    .mast__title { grid-column: 1 / 10; }
+    .mast__lede { grid-column: 9 / 13; align-self: end; margin: 0; }
+  }
+
+  .contents { padding-top: 0; }
+  .contents__title { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; color: var(--fg-muted); font-size: 0.6875rem; margin: 0; }
+  .meta__cat { color: var(--accent-text); }
+
+  .lead { row-gap: 2rem; padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--rule-strong); align-items: end; }
+  .lead__text { position: relative; }
+  .lead__no { display: block; font-family: var(--font-display); font-weight: 760; font-stretch: 72%; font-size: clamp(5rem, 14vw, 13rem); line-height: 0.8; color: var(--accent-text); letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+  @media (max-width: 767.98px) { .lead__no { display: none; } }
+  .lead__title { margin: 1.25rem 0 1.5rem; font-size: clamp(2.5rem, 5.4vw, 6rem); }
+  .lead__title a, .entry__title a { text-decoration: none; color: inherit; background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat; transition: background-size var(--motion-normal) var(--ease-premium); }
+  .lead__title a:hover, .entry__title a:hover { background-size: 100% 2px; }
+  .lead__dek { color: var(--fg-muted); max-width: 32rem; margin-bottom: 1.75rem; }
+  @media (min-width: 768px) {
+    .lead__plate { grid-column: 1 / 5; }
+    .lead__text { grid-column: 5 / -1; padding-bottom: 2.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .lead__plate { grid-column: 1 / 6; }
+    .lead__text { grid-column: 7 / 13; }
+  }
+
+  .entries { margin-top: clamp(4rem, 8vw, 7rem); border-top: 1px solid var(--rule-strong); }
+  .entry { border-bottom: 1px solid var(--rule); }
+  .entry__grid { padding: clamp(2rem, 4vw, 3.5rem) 0; row-gap: 1.5rem; align-items: start; }
+  .entry__no { font-family: var(--font-display); font-weight: 760; font-stretch: 72%; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.85; color: var(--accent-text); }
+  .entry__title { margin: 1rem 0 1rem; font-size: clamp(1.75rem, 3.4vw, 3.5rem); }
+  .entry__dek { color: var(--fg-muted); max-width: 36rem; margin-bottom: 1.5rem; }
+  .entry__plate { max-width: 16rem; }
+  @media (min-width: 768px) {
+    .entry__no { grid-column: 1 / 2; }
+    .entry__text { grid-column: 2 / 6; }
+    .entry__plate { grid-column: 6 / -1; justify-self: end; width: 100%; }
+  }
+  @media (min-width: 1024px) {
+    .entry__no { grid-column: 1 / 3; }
+    .entry__text { grid-column: 3 / 9; }
+    .entry__plate { grid-column: 10 / 13; max-width: none; }
+  }
+
+  .related { margin-top: clamp(3.5rem, 7vw, 6rem); display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; align-items: baseline; }
+  .related ul { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
+  .related a { display: inline-block; padding-block: 0.65rem; font-size: 0.9375rem; }
+</style>

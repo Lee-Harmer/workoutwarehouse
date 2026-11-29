@@ -1,0 +1,306 @@
+---
+/**
+ * EnquiryForm — short membership enquiry (brief §18).
+ * Fields: name, preferred contact method, email or phone, optional message, privacy acknowledgement
+ * (links /privacy), honeypot. Turnstile widget renders ONLY when PUBLIC_TURNSTILE_SITE_KEY is set.
+ *
+ * With JS: validates, POSTs JSON to /api/enquiry, shows success ONLY when the endpoint answers
+ * { ok: true } with a 2xx status. Any failure (network, 4xx/5xx, 501 "not configured") shows the
+ * fallback: call, email (and WhatsApp once a number is configured).
+ * Without JS: the form submits as a plain-text email via the visitor's mail app (mailto fallback).
+ *
+ * JSON payload: { name, method: "phone"|"email"|"whatsapp", contact, message, privacy: true,
+ *                 company: "" (honeypot), turnstileToken?, page }
+ */
+import { siteConfig } from '../config/site';
+import { phone, email, whatsapp, telHref, mailHref } from '../data/contact';
+
+export interface Props {
+  /** id of the form's heading element, if the page provides one. */
+  labelledby?: string;
+  /** Prefill for the message (e.g. "ONE-80 Howick"). */
+  topic?: string;
+  /** Unique prefix when more than one form is on a page. */
+  idPrefix?: string;
+  class?: string;
+}
+const { labelledby, topic = '', idPrefix = 'enq', class: cls } = Astro.props;
+const id = (s: string) => `${idPrefix}-${s}`;
+const siteKey = siteConfig.turnstileSiteKey;
+const methods = [
+  { value: 'phone', label: 'Phone call' },
+  { value: 'email', label: 'Email' },
+  ...(whatsapp.url ? [{ value: 'whatsapp', label: 'WhatsApp' }] : []),
+];
+---
+<form
+  class:list={['enquiry', cls]}
+  action={mailHref('Membership enquiry')}
+  method="post"
+  enctype="text/plain"
+  aria-labelledby={labelledby}
+  data-enquiry
+  data-endpoint={siteConfig.enquiryEndpoint}
+>
+  <div class="enquiry__field">
+    <label class="enquiry__label" for={id('name')}>Your name</label>
+    <input class="enquiry__input" id={id('name')} name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby={id('name-err')} />
+    <p class="enquiry__error" id={id('name-err')} data-error-for="name" hidden></p>
+  </div>
+
+  <fieldset class="enquiry__field enquiry__methods">
+    <legend class="enquiry__label">How should we reply?</legend>
+    <div class="enquiry__options">
+      {methods.map((m, i) => (
+        <label class="enquiry__option">
+          <input type="radio" name="method" value={m.value} checked={i === 0} />
+          <span>{m.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="enquiry__field">
+    <label class="enquiry__label" for={id('contact')} data-contact-label>Phone number or email</label>
+    <input class="enquiry__input" id={id('contact')} name="contact" type="text" autocomplete="tel" inputmode="tel" required maxlength="160" aria-describedby={`${id('contact-hint')} ${id('contact-err')}`} />
+    <p class="enquiry__hint" id={id('contact-hint')} data-contact-hint>We only use this to answer your enquiry.</p>
+    <p class="enquiry__error" id={id('contact-err')} data-error-for="contact" hidden></p>
+  </div>
+
+  <div class="enquiry__field">
+    <label class="enquiry__label" for={id('message')}>Message <span class="enquiry__opt">(optional)</span></label>
+    <textarea class="enquiry__input enquiry__textarea" id={id('message')} name="message" rows="3" maxlength="2000">{topic}</textarea>
+  </div>
+
+  <!-- Honeypot: humans never see or fill this -->
+  <div class="enquiry__hp" aria-hidden="true">
+    <label for={id('company')}>Company</label>
+    <input id={id('company')} name="company" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="enquiry__field enquiry__privacy">
+    <label class="enquiry__check">
+      <input type="checkbox" name="privacy" value="yes" required aria-describedby={id('privacy-err')} />
+      <span>I agree that The Workout Warehouse may use these details to reply to my enquiry, as set out in the <a class="link" href="/privacy">privacy notice</a>.</span>
+    </label>
+    <p class="enquiry__error" id={id('privacy-err')} data-error-for="privacy" hidden></p>
+  </div>
+
+  {siteKey && (
+    <>
+      <div class="cf-turnstile enquiry__turnstile" data-sitekey={siteKey} data-action="enquiry" data-theme="dark" data-size="flexible"></div>
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    </>
+  )}
+
+  <div class="enquiry__actions">
+    <button class="btn btn--primary btn--block" type="submit" data-enquiry-submit>
+      <span>Send enquiry</span><span class="arrow" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="enquiry__status" role="status" aria-live="polite" data-enquiry-status></div>
+
+  <div class="enquiry__fallback" data-enquiry-fallback hidden tabindex="-1">
+    <p class="enquiry__fallback-title" data-fallback-title>We couldn’t send that from here.</p>
+    <p>Your details have not been sent. Please reach us directly — we answer every message.</p>
+    <ul class="enquiry__direct">
+      <li><span class="t-label t-label--muted">Call</span><a href={telHref(phone)} data-track="call">{phone.display}</a></li>
+      <li><span class="t-label t-label--muted">Email</span><a href={mailHref('Membership enquiry')} data-track="email" data-fallback-mail>{email}</a></li>
+      {whatsapp.url && <li><span class="t-label t-label--muted">WhatsApp</span><a href={whatsapp.url} data-track="whatsapp">Message us</a></li>}
+    </ul>
+  </div>
+
+  <noscript>
+    <p class="enquiry__hint">Without JavaScript this form opens your email app. You can also call <a href={telHref(phone)}>{phone.display}</a>.</p>
+  </noscript>
+</form>
+
+<script>
+  type Method = 'phone' | 'email' | 'whatsapp';
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const PHONE_RE = /^\+?[\d\s()-]{9,20}$/;
+
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
+    form.noValidate = true; // JS validation takes over; native validation remains for the no-JS mailto path
+    const endpoint = form.dataset.endpoint || '/api/enquiry';
+    const submit = form.querySelector<HTMLButtonElement>('[data-enquiry-submit]')!;
+    const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
+    const fallback = form.querySelector<HTMLElement>('[data-enquiry-fallback]')!;
+    const contact = form.elements.namedItem('contact') as HTMLInputElement;
+    const contactLabel = form.querySelector<HTMLElement>('[data-contact-label]')!;
+
+    const method = (): Method => ((form.elements.namedItem('method') as RadioNodeList).value as Method) || 'phone';
+    const syncMethod = () => {
+      const m = method();
+      const isEmail = m === 'email';
+      contactLabel.textContent = isEmail ? 'Email address' : m === 'whatsapp' ? 'WhatsApp number' : 'Phone number';
+      contact.type = isEmail ? 'email' : 'tel';
+      contact.inputMode = isEmail ? 'email' : 'tel';
+      contact.autocomplete = isEmail ? 'email' : 'tel';
+    };
+    form.querySelectorAll('input[name="method"]').forEach((r) => r.addEventListener('change', syncMethod));
+    syncMethod();
+
+    const setError = (name: string, msg: string) => {
+      const el = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      const input = form.elements.namedItem(name) as HTMLInputElement | null;
+      if (el) { el.textContent = msg; el.hidden = !msg; }
+      if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+
+    const validate = () => {
+      const data = new FormData(form);
+      const errors: [string, string][] = [];
+      const name = String(data.get('name') || '').trim();
+      const value = String(data.get('contact') || '').trim();
+      if (!name) errors.push(['name', 'Please tell us your name.']);
+      if (!value) errors.push(['contact', method() === 'email' ? 'Please add your email address.' : 'Please add your phone number.']);
+      else if (method() === 'email' && !EMAIL_RE.test(value)) errors.push(['contact', 'That email address doesn’t look complete — please check it.']);
+      else if (method() !== 'email' && !PHONE_RE.test(value)) errors.push(['contact', 'Please enter a phone number, e.g. 071 504 3101.']);
+      if (!data.get('privacy')) errors.push(['privacy', 'Please confirm we may use your details to reply.']);
+      ['name', 'contact', 'privacy'].forEach((f) => setError(f, errors.find((e) => e[0] === f)?.[1] ?? ''));
+      return errors;
+    };
+
+    const showFallback = (title?: string) => {
+      const t = fallback.querySelector<HTMLElement>('[data-fallback-title]');
+      if (t && title) t.textContent = title;
+      fallback.hidden = false;
+      status.textContent = 'Your enquiry was not sent. Phone and email details are shown below.';
+      fallback.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      fallback.hidden = true;
+      status.textContent = '';
+      const errors = validate();
+      if (errors.length) {
+        status.textContent = `Please check ${errors.length === 1 ? 'one field' : `${errors.length} fields`}.`;
+        (form.elements.namedItem(errors[0]![0]) as HTMLElement | null)?.focus();
+        return;
+      }
+      const data = new FormData(form);
+      const payload = {
+        name: String(data.get('name') || '').trim(),
+        method: method(),
+        contact: String(data.get('contact') || '').trim(),
+        message: String(data.get('message') || '').trim(),
+        privacy: true,
+        company: String(data.get('company') || ''),
+        turnstileToken: (data.get('cf-turnstile-response') as string | null) || undefined,
+        page: location.pathname,
+      };
+      // Prefill the email fallback with the visitor's own words
+      const mail = fallback.querySelector<HTMLAnchorElement>('[data-fallback-mail]');
+      if (mail) {
+        const body = `Name: ${payload.name}\nReply by: ${payload.method} — ${payload.contact}\n\n${payload.message}`;
+        mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent('Membership enquiry')}&body=${encodeURIComponent(body)}`;
+      }
+      submit.setAttribute('data-loading', '');
+      submit.setAttribute('aria-busy', 'true');
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        let ok = false;
+        try { ok = res.ok && (await res.json())?.ok === true; } catch { ok = false; }
+        if (!ok) throw new Error(`status ${res.status}`);
+        form.classList.add('is-sent');
+        form.querySelectorAll<HTMLElement>('.enquiry__field, .enquiry__actions, .enquiry__turnstile').forEach((el) => (el.hidden = true));
+        status.innerHTML = '';
+        const done = document.createElement('p');
+        done.className = 'enquiry__done';
+        done.tabIndex = -1;
+        done.textContent = `Thank you, ${payload.name.split(' ')[0]}. Your enquiry has reached us and we’ll reply by ${payload.method === 'email' ? 'email' : payload.method === 'whatsapp' ? 'WhatsApp' : 'phone'}.`;
+        status.append(done);
+        done.focus();
+        (window as unknown as { wwTrack?: (n: string) => void }).wwTrack?.('enquiry_submit');
+      } catch {
+        showFallback();
+        // Turnstile tokens are single-use: issue a fresh one before any retry.
+        (window as unknown as { turnstile?: { reset: (w?: Element) => void } }).turnstile?.reset(form.querySelector('.cf-turnstile') ?? undefined);
+      } finally {
+        submit.removeAttribute('data-loading');
+        submit.removeAttribute('aria-busy');
+      }
+    });
+  });
+</script>
+
+<style>
+  .enquiry { display: grid; gap: 1.5rem; }
+  .enquiry__field { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .enquiry__label {
+    padding: 0;
+    font-family: var(--font-display); font-weight: 640; font-stretch: 118%;
+    font-size: var(--type-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted);
+  }
+  .enquiry__opt { letter-spacing: 0.08em; text-transform: none; font-family: var(--font-body); font-weight: 500; }
+  .enquiry__input {
+    width: 100%; min-height: 3.25rem; padding: 0.75rem 0;
+    background: transparent; color: var(--fg);
+    border: 0; border-bottom: 1px solid var(--color-limestone-line); border-radius: 0;
+    font-size: 1.0625rem; line-height: 1.4;
+    transition: border-color var(--motion-fast) var(--ease-premium);
+  }
+  .enquiry__input:hover { border-bottom-color: var(--fg); }
+  .enquiry__input:focus-visible { outline: none; border-bottom: 2px solid var(--color-ember); padding-bottom: calc(0.75rem - 1px); }
+  .enquiry__input[aria-invalid="true"] { border-bottom-color: var(--color-ember); }
+  .enquiry__textarea { resize: vertical; min-height: 5.5rem; }
+  .enquiry__hint { margin: 0; font-size: var(--type-caption); color: var(--fg-muted); }
+  .enquiry__error {
+    margin: 0; font-size: var(--type-caption); font-weight: 600; color: var(--color-ember);
+    display: flex; gap: 0.5rem; align-items: baseline;
+  }
+  .enquiry__error::before { content: ""; flex: none; width: 6px; height: 6px; background: currentColor; transform: translateY(-1px); }
+
+  .enquiry__options { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem; }
+  .enquiry__option { position: relative; }
+  .enquiry__option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .enquiry__option span {
+    display: inline-flex; align-items: center; gap: 0.6rem; min-height: var(--tap); padding: 0 1rem;
+    border: 1px solid var(--rule); border-radius: var(--radius);
+    font-size: 0.9375rem; font-weight: 600; color: var(--fg-muted);
+    transition: border-color var(--motion-fast), color var(--motion-fast);
+  }
+  .enquiry__option span::before {
+    content: ""; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%;
+  }
+  .enquiry__option input:checked + span { border-color: var(--color-smoked-oak); color: var(--fg); }
+  .enquiry__option input:checked + span::before { background: var(--color-smoked-oak); border-color: var(--color-smoked-oak); box-shadow: inset 0 0 0 2px var(--bg); }
+  .enquiry__option input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  .enquiry__check { display: grid; grid-template-columns: auto 1fr; gap: 0.875rem; align-items: start; font-size: 0.875rem; line-height: 1.55; color: var(--fg-muted); cursor: pointer; }
+  .enquiry__check input {
+    appearance: none; width: 1.375rem; height: 1.375rem; margin: 0.05rem 0 0; flex: none;
+    border: 1px solid var(--color-limestone-line); border-radius: var(--radius); background: transparent; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .enquiry__check input::after { content: ""; width: 0.65rem; height: 0.35rem; border-left: 2px solid var(--color-forged-black); border-bottom: 2px solid var(--color-forged-black); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+  .enquiry__check input:checked { background: var(--color-smoked-oak); border-color: var(--color-smoked-oak); }
+  .enquiry__check input:checked::after { opacity: 1; }
+  .enquiry__check input[aria-invalid="true"] { border-color: var(--color-ember); }
+  .enquiry__check a { color: var(--fg); }
+
+  .enquiry__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .enquiry__actions { padding-top: 0.5rem; }
+  .enquiry__status:empty { display: none; }
+  .enquiry__status { font-size: 0.9375rem; color: var(--fg-muted); }
+  .enquiry__status :global(.enquiry__done) {
+    margin: 0; padding: 1.5rem 0; border-block: 1px solid var(--color-smoked-oak);
+    font-size: 1.125rem; font-weight: 600; color: var(--fg);
+  }
+  .enquiry__fallback { padding: 1.5rem 0 0; border-top: 1px solid var(--color-ember); }
+  .enquiry__fallback:focus { outline: none; }
+  .enquiry__fallback-title { font-weight: 700; color: var(--fg); margin-bottom: 0.25rem; }
+  .enquiry__fallback p { font-size: 0.9375rem; color: var(--fg-muted); }
+  .enquiry__direct { margin-top: 1rem; border-top: 1px solid var(--rule); }
+  .enquiry__direct li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--rule); }
+  .enquiry__direct a { min-height: var(--tap); display: inline-flex; align-items: center; font-weight: 700; text-decoration: none; color: var(--fg); }
+  .enquiry__direct a:hover { color: var(--accent-text); }
+</style>

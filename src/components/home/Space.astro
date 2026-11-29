@@ -1,0 +1,41 @@
+---
+/**
+ * D · The space — Gunmetal. Opens straight into the gallery: a compact one-line header
+ * (plain datum + title + intro) instead of the big two-line statement used elsewhere.
+ * Every photograph here appears nowhere else on the page.
+ */
+import Datum from '../Datum.astro';
+import Gallery, { type GalleryItem } from '../Gallery.astro';
+import { photos } from '../../data/photos';
+
+const items: GalleryItem[] = [
+  { photo: photos.hipMachine, caption: 'Arrival — the lounge and the first machines', format: 'portrait' },
+  { photo: photos.plateRacks, caption: 'Free-weight bay', format: 'landscape' },
+  { photo: photos.rowMural, caption: 'Main floor, the lion mural', format: 'portrait' },
+  { photo: photos.wallBalls, caption: 'Detail — wall balls on brick', format: 'square', focal: '50% 45%' },
+  { photo: photos.cableRow, caption: 'Cable tower', format: 'portrait' },
+  { photo: photos.pilatesOverhead, caption: 'Studio — Pilates', format: 'portrait' },
+  { photo: photos.latte, caption: 'Coffee shop', format: 'portrait' },
+  { photo: photos.plungeMember, caption: 'Recovery Zone — cold plunge', format: 'portrait' },
+];
+---
+<section class="section ground--gunmetal space" aria-labelledby="space-title">
+  <div class="wrap">
+    <Datum n={4} label="The space" total={9} variant="plain" />
+    <div class="space__head">
+      <h2 class="t-h2 space__title" id="space-title">Walk the floor.</h2>
+      <p class="space__intro t-muted">Brick, steel and timber. A walk through the building, from the lounge to the Recovery Zone.</p>
+    </div>
+  </div>
+  <Gallery id="space-gallery" label="A walk through The Workout Warehouse in eight photographs" items={items} startAt={6} />
+</section>
+
+<style>
+  .space { padding-top: calc(var(--section-space) * 0.7); }
+  .space__head { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .space__intro { margin: 0; max-width: 30rem; }
+  @media (min-width: 768px) {
+    .space__head { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 3rem; margin-bottom: 0.5rem; }
+    .space__intro { justify-self: end; text-align: right; }
+  }
+</style>

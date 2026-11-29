@@ -1,0 +1,30 @@
+---
+/**
+ * The barbell-W mark as clean inline SVG (interpretation of Logo.png, whose plates are cropped —
+ * a vector master is still needed from the owner, see docs/placeholders.md) + live-text wordmark.
+ */
+export interface Props {
+  /** Show the two-line wordmark beside the mark. */
+  wordmark?: boolean;
+  class?: string;
+}
+const { wordmark = true, class: cls } = Astro.props;
+---
+<span class:list={['logo', cls]}>
+  <svg class="logo__mark" viewBox="0 0 64 34" aria-hidden="true" focusable="false">
+    <path d="M1 5.5h11.5l9.75 12.25L32 6l9.75 11.75L51.5 5.5H63" />
+    <path d="M5 15h9.25L24 27.25 32 17.5l8 9.75L49.75 15H59" />
+  </svg>
+  {wordmark && <span class="logo__word"><span>Workout</span> <span>Warehouse</span></span>}
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.75rem; color: inherit; }
+  .logo__mark { width: 2.5rem; height: auto; flex: none; overflow: visible; }
+  .logo__mark path { fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linejoin: miter; stroke-linecap: butt; }
+  .logo__word {
+    display: flex; flex-direction: column;
+    font-family: var(--font-display); font-weight: 700; font-stretch: 120%;
+    font-size: 0.6875rem; letter-spacing: 0.2em; line-height: 1.25; text-transform: uppercase;
+  }
+</style>

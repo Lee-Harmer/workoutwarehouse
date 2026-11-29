@@ -1,0 +1,622 @@
+---
+/**
+ * /membership — the tariff. Composition: the rate card of a very good hotel. A type-led opening
+ * with a contents index, then every published price as a ruled table with large condensed
+ * figures (no boxed cards, no badges), the Recovery Zone add-on once (#recovery), an honest
+ * "Good to know" sheet on Limestone, and the enquiry form (#enquire).
+ *
+ * Sheets: 01 tariff · 02 monthly · 03 passes · 04 bundles · 05 recovery · 06 good to know · 07 join.
+ * Plates: PL.01 machine floor (bleed) · PL.02 bundle flyer (artefact) · PL.03 sauna (frame + lamp)
+ *         · PL.04 coaches on the floor (frame). Framed plates: 2. One lamp.
+ * Every fact comes from src/data. R250 (Recovery add-on) is shown once, in #recovery.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Datum from '../components/Datum.astro';
+import Plate from '../components/Plate.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { photos, type Photo } from '../data/photos';
+import {
+  monthlyPlans, monthlyIncludes, joiningFee, passes, bundleTerms, bundles, bundleCopy,
+  recoveryAddOn, joinCopy, contractTerms, pensionerMonthly, pricesValidity, paymentMethods,
+  membershipOriginal, bundleComparison,
+} from '../data/membership';
+import { recoveryFacilities, recoveryOriginal } from '../data/recovery';
+import { business, addressShort, directionsUrl } from '../data/business';
+import { hoursSummary } from '../data/hours';
+import { phone, email, telHref, mailHref } from '../data/contact';
+import { formatRand } from '../lib/format';
+import bundleFlyerSrc from '../assets/flyers/monthly-bundle.png';
+
+const TOTAL = 7;
+
+/* Lowest published figure per group, for the contents index (arithmetic on data only). */
+const minOf = (xs: number[]) => Math.min(...xs);
+const fromMonthly = minOf(monthlyPlans.map((p) => p.price.amount));
+const fromPasses = minOf(passes.filter((p) => p.id !== 'lost-card').map((p) => p.price.amount));
+const fromBundles = minOf(bundles.map((b) => b.prices[3]));
+
+const contents = [
+  { href: '#monthly', label: 'Monthly membership', from: fromMonthly },
+  { href: '#passes', label: 'Passes & once-off', from: fromPasses },
+  { href: '#bundles', label: 'Bundles', from: fromBundles },
+  { href: '#recovery', label: 'Recovery Zone add-on', from: null },
+  { href: '#good-to-know', label: 'Good to know', from: null },
+  { href: '#enquire', label: 'Join & enquire', from: null },
+];
+
+/* The flyer as a small artefact (no people on it; the Fees flyer is not shown: consent unknown). */
+const bundleFlyer: Photo = {
+  src: bundleFlyerSrc,
+  alt: `The original Monthly Bundle Deals flyer: Standard, Student and Pensioners for 3 months, 6 months and 1 year, with the line “${business.taglines.belong}”`,
+  focal: '50% 50%',
+  stock: false,
+  placeholder: false,
+  origin: 'MonthlyBundle.png',
+  credit: 'Owner flyer (social post screenshot).',
+};
+
+const gold = passes.find((p) => p.id === 'gold-day-pass');
+const compareTiers = (['standard', 'student'] as const).map((id) => ({
+  id,
+  name: monthlyPlans.find((p) => p.id === id)!.name,
+  rows: bundleTerms.map((t) => ({ term: t, cmp: bundleComparison(id, t.months)! })),
+}));
+
+/* Good to know: what is confirmed vs what an enquiry should settle. Questions render only while
+   the corresponding data item is still a placeholder. */
+const confirmed = [
+  { term: 'What monthly includes', text: monthlyIncludes },
+  ...monthlyPlans.map((p) => ({ term: `${p.name} membership`, text: p.note })),
+  { term: joiningFee.name, text: `${formatRand(joiningFee.price.amount)}, ${joiningFee.price.per}.` },
+  { term: 'Signing up', text: 'In person at the Warehouse, during opening hours. No online sign-up.' },
+  { term: 'Opening hours', text: hoursSummary },
+];
+const openQuestions = [
+  contractTerms.placeholder && { term: 'Contract and notice', text: 'Whether monthly membership runs month to month, any minimum term, the notice period and freezes. Ask us before you commit.' },
+  paymentMethods.placeholder && { term: 'Paying', text: 'How membership is paid (card, EFT or debit order) and whether bundles are paid upfront.' },
+  { term: 'The joining fee', text: 'Whether the once-off joining fee also applies to students, bundles and passes.' },
+  gold?.placeholder && { term: gold.name, text: `What the ${gold.name} includes over the Day Pass.` },
+  pensionerMonthly.placeholder && { term: 'Pensioners', text: 'Pensioner rates are published for bundles only. Ask whether a monthly rate applies, and what proof is needed.' },
+  { term: 'Recovery without membership', text: 'Whether the Recovery Zone can be booked on its own, and session times.' },
+  pricesValidity.placeholder && { term: 'Prices for 2027', text: 'These are the rates we publish today. We will confirm them with you when you join.' },
+].filter(Boolean) as { term: string; text: string }[];
+
+const description = membershipOriginal.meta;
+---
+<BaseLayout
+  title={membershipOriginal.title}
+  description={description}
+  path="/membership"
+  ogImage={photos.legExtension.src}
+  ogImageAlt={photos.legExtension.alt}
+  enquireTarget="#enquire"
+  sheets={TOTAL}
+  footerCta={false}
+>
+  <!-- 01 · The tariff (opening) ─────────────────────────────────────────── -->
+  <section class="section ground--black open" aria-labelledby="tariff-title">
+    <div class="wrap">
+      <Datum n={1} label="The tariff" total={TOTAL} />
+      <div class="grid open__head">
+        <div class="open__title">
+          <p class="t-label t-label--oak open__eyebrow">{membershipOriginal.heroEyebrow} · ZAR</p>
+          <h1 class="t-hero line-reveal" id="tariff-title"><span><span>Invest in</span></span> <span><span>yourself.</span></span></h1>
+          <p class="t-serif t-serif--md open__serif fade-in">{business.taglines.tomorrow}</p>
+        </div>
+        <nav class="open__index" aria-label="On this page">
+          <p class="t-label t-label--muted open__index-title">In this tariff</p>
+          <ol class="index">
+            {contents.map((c, i) => (
+              <li>
+                <a href={c.href} class="index__link">
+                  <span class="index__no t-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="index__label">{c.label}</span>
+                  <span class="index__dim" aria-hidden="true"></span>
+                  {c.from !== null
+                    ? <span class="index__from t-num">from <b>{formatRand(c.from)}</b></span>
+                    : <span class="index__from" aria-hidden="true">→</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      <div class="grid open__body">
+        <p class="t-lede open__lede">
+          Every published rate on one sheet: monthly membership, passes, bundles and the Recovery Zone.
+          Anything we have not yet put in writing is listed under <a class="link" href="#good-to-know">Good to know</a>.
+        </p>
+        <div class="open__plate bleed-right">
+          <Plate photo={photos.legExtension} ratio="16/9" mobileRatio="4/3" n={1} caption="The machine floor" sizes="(min-width: 1024px) 62vw, 100vw" priority capNative />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Monthly ──────────────────────────────────────────────────────── -->
+  <section class="section ground--black monthly" id="monthly" aria-labelledby="monthly-title">
+    <div class="wrap">
+      <Datum n={2} label="Monthly" total={TOTAL} />
+      <div class="grid sec-head">
+        <h2 class="t-display sec-head__title" id="monthly-title" data-reveal>Choose your plan.</h2>
+        <div class="sec-head__aside" data-reveal data-reveal-delay="1">
+          <p class="t-lede">{monthlyIncludes}</p>
+          <a class="link-arrow" href="/training#timetable"><span>See the class timetable</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+
+      <table class="tariff" role="table">
+        <caption class="sr-only">Monthly membership rates in rand</caption>
+        <thead class="tariff__head" role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Plan</th>
+            <th scope="col" role="columnheader">Includes</th>
+            <th scope="col" role="columnheader" class="tariff__num-h">Rate</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {monthlyPlans.map((p, i) => (
+            <tr role="row" class:list={['tariff__row', { 'tariff__row--lead': i === 0 }]}>
+              <th scope="row" role="rowheader" class="tariff__name">
+                <span class="tariff__plan">{p.name}</span>
+                {p.badge && <span class="t-label tariff__label">{p.badge}</span>}
+              </th>
+              <td role="cell" class="tariff__note">{p.note}</td>
+              <td role="cell" class="tariff__price">
+                <span class="t-price tariff__fig">{formatRand(p.price.amount)}</span>
+                <span class="tariff__per">{p.price.per}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="tariff__foot t-small t-muted">
+        Plus a once-off {joiningFee.name.toLowerCase()} of {formatRand(joiningFee.price.amount)}: see <a class="link" href="#passes">passes &amp; once-off</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- 03 · Passes & once-off ───────────────────────────────────────────── -->
+  <section class="section ground--black passes" id="passes" aria-labelledby="passes-title">
+    <div class="wrap">
+      <Datum n={3} label="Passes" total={TOTAL} />
+      <div class="grid passes__grid">
+        <div class="passes__head">
+          <h2 class="t-h2" id="passes-title" data-reveal>Flexible options.</h2>
+          <p class="t-label t-label--muted passes__eyebrow">{membershipOriginal.passesEyebrow}</p>
+          <p class="t-muted passes__intro" data-reveal data-reveal-delay="1">For a single day, a week, or the first visit.</p>
+        </div>
+        <table class="ledger" role="table">
+          <caption class="sr-only">Passes and once-off fees in rand</caption>
+          <thead role="rowgroup" class="ledger__head">
+            <tr role="row">
+              <th scope="col" role="columnheader">Item</th>
+              <th scope="col" role="columnheader">Terms</th>
+              <th scope="col" role="columnheader" class="ledger__num-h">Price</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {[joiningFee, ...passes].map((p) => (
+              <tr role="row" class="ledger__row">
+                <th scope="row" role="rowheader" class="ledger__name">
+                  <span>{p.name}</span>
+                  {p.placeholder && <span class="ledger__q">Inclusions to be confirmed: <a class="link" href="#good-to-know">ask us</a></span>}
+                </th>
+                <td role="cell" class="ledger__per">{p.price.per}</td>
+                <td role="cell" class="ledger__fig t-num">{formatRand(p.price.amount)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Bundles ──────────────────────────────────────────────────────── -->
+  <section class="section ground--gunmetal bundles" id="bundles" aria-labelledby="bundles-title">
+    <div class="wrap">
+      <Datum n={4} label="Bundles" total={TOTAL} />
+      <div class="grid sec-head">
+        <div class="sec-head__title"><p class="t-label t-label--oak bundles__eyebrow">{bundleCopy.eyebrow}</p><h2 class="t-h2" id="bundles-title" data-reveal>Monthly bundle deals.</h2></div>
+        <div class="sec-head__aside" data-reveal data-reveal-delay="1">
+          <p class="t-lede">{bundleCopy.body}</p>
+        </div>
+      </div>
+
+      <table class="bundle t-num">
+        <caption class="t-label t-label--muted">Bundle prices in rand, per bundle</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Member type</span></th>
+            {bundleTerms.map((t) => (
+              <th scope="col">
+                <span class="hide-mobile">{t.label}</span>
+                <span class="only-mobile" aria-hidden="true">{t.months === 12 ? '1 yr' : `${t.months} mo`}</span>
+                <span class="sr-only only-mobile-sr">{t.label}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {bundles.map((b, i) => (
+            <tr class:list={{ 'bundle__lead': i === 0 }}>
+              <th scope="row">{b.name}</th>
+              {bundleTerms.map((t) => <td><span class="bundle__fig">{formatRand(b.prices[t.months])}</span></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p class="bundle__badges t-label">
+        <span class="sr-only">From the bundle flyer: </span>
+        {bundleCopy.badges.map((b) => <span class="bundle__badge">{b}</span>)}
+      </p>
+
+      <div class="grid bundles__lower">
+        <div class="bundles__compare">
+          <table class="compare t-num">
+            <caption>
+              <span class="t-label t-label--oak">The arithmetic</span>
+              <span class="compare__cap">Each bundle compared with paying the monthly rate for the same number of months. Our working, from the prices above.</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Term</th>
+                <th scope="col">At the monthly rate</th>
+                <th scope="col">Bundle</th>
+                <th scope="col">Difference</th>
+              </tr>
+            </thead>
+            {compareTiers.map((tier) => (
+              <tbody>
+                <tr class="compare__tier">
+                  <th scope="rowgroup" colspan="4">{tier.name}</th>
+                </tr>
+                {tier.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.term.label}</th>
+                    <td><span class="compare__calc">{r.term.months} × {formatRand(r.cmp.monthlyRate)} = </span>{formatRand(r.cmp.atMonthly)}</td>
+                    <td>{formatRand(r.cmp.bundle)}</td>
+                    <td class="compare__diff">{formatRand(r.cmp.difference)} less</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+          <p class="t-small t-muted compare__note">No monthly pensioner rate is published, so the pensioner bundles have nothing to be compared with.</p>
+        </div>
+        <div class="bundles__flyer">
+          <Plate photo={bundleFlyer} ratio="1/1" n={2} caption="The bundle flyer, as posted" sizes="(min-width: 1024px) 22vw, 60vw" quality={70} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Recovery Zone add-on ─────────────────────────────────────────── -->
+  <section class="section ground--black recovery" id="recovery" aria-labelledby="recovery-title">
+    <div class="wrap">
+      <Datum n={5} label={membershipOriginal.recoveryEyebrow} total={TOTAL} />
+      <div class="grid recovery__grid">
+        <div class="recovery__plate">
+          <Plate photo={photos.saunaCorner} ratio="4/5" n={3} caption="Far-infrared sauna, Recovery Zone" sizes="(min-width: 1024px) 34vw, (min-width: 768px) 45vw, 100vw" frame lamp reveal />
+        </div>
+        <div class="recovery__text">
+          <h2 class="t-h2" id="recovery-title" data-reveal>Recovery Zone access.</h2>
+          <p class="t-lede recovery__intro" data-reveal data-reveal-delay="1">{recoveryOriginal.addOnIntro}</p>
+
+          <dl class="addon">
+            <div class="addon__row">
+              <dt class="t-label t-label--muted">Add-on to any membership</dt>
+              <dd class="addon__price">
+                <span class="t-price addon__fig">{formatRand(recoveryAddOn.price.amount)}</span>
+                <span class="addon__per">{recoveryAddOn.price.per}<br />{recoveryAddOn.terms}</span>
+              </dd>
+            </div>
+          </dl>
+
+          <ul class="addon__list">
+            {recoveryFacilities.map((f) => (
+              <li><b>{f.name}</b><span>{f.description}</span></li>
+            ))}
+          </ul>
+
+          <p class="t-serif t-serif--sm recovery__close">{recoveryOriginal.addOnClose}</p>
+          <a class="link-arrow" href="/recovery"><span>Explore the Recovery Zone</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Good to know ─────────────────────────────────────────────────── -->
+  <section class="section ground--limestone know" id="good-to-know" aria-labelledby="know-title">
+    <div class="wrap">
+      <Datum n={6} label="Good to know" total={TOTAL} />
+      <div class="grid know__grid">
+        <div class="know__head">
+          <h2 class="t-h2" id="know-title" data-reveal>Good to know.</h2>
+          <p class="know__intro" data-reveal data-reveal-delay="1">
+            What is settled, and what we would rather tell you in person than guess at here.
+            Ask about anything under “Ask us” and we will give you a straight answer.
+          </p>
+        </div>
+        <div class="know__col">
+          <h3 class="t-label know__h">Confirmed</h3>
+          <dl class="know__list">
+            {confirmed.map((c) => (
+              <div><dt>{c.term}</dt><dd>{c.text}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div class="know__col">
+          <h3 class="t-label know__h">Ask us</h3>
+          <dl class="know__list know__list--ask">
+            {openQuestions.map((q) => (
+              <div><dt>{q.term}</dt><dd>{q.text}</dd></div>
+            ))}
+          </dl>
+          <a class="btn btn--ink know__cta" href="#enquire"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · Join & enquire ───────────────────────────────────────────────── -->
+  <section class="section ground--black join" id="enquire" aria-labelledby="join-title">
+    <div class="wrap">
+      <Datum n={7} label="Join" total={TOTAL} />
+      <div class="grid join__grid">
+        <div class="join__intro">
+          <h2 class="t-display" id="join-title" data-reveal>Ready to start.</h2>
+          <p class="t-lede join__body" data-reveal data-reveal-delay="1">{joinCopy.body}</p>
+          <dl class="join__contact">
+            <div>
+              <dt class="t-label t-label--muted">Visit</dt>
+              <dd>{addressShort[0]}<br />{addressShort[1]}<br /><a class="link" href={directionsUrl} data-track="directions" target="_blank" rel="noopener">Directions in Google Maps</a></dd>
+            </div>
+            <div>
+              <dt class="t-label t-label--muted">Call</dt>
+              <dd><a class="link" href={telHref(phone)} data-track="call">{phone.display}</a></dd>
+            </div>
+            <div>
+              <dt class="t-label t-label--muted">Email</dt>
+              <dd><a class="link" href={mailHref('Membership enquiry')} data-track="email">{email}</a></dd>
+            </div>
+            <div>
+              <dt class="t-label t-label--muted">Open</dt>
+              <dd>{hoursSummary}</dd>
+            </div>
+          </dl>
+          <a class="btn btn--secondary join__visit" href={membershipOriginal.findUs.href}><span>Arrange a visit</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+
+        <div class="join__form">
+          <h3 class="t-h3" id="enquire-title">Enquire</h3>
+          <p class="t-muted join__form-intro">Leave your details and we will come back to you about membership, passes or bundles.</p>
+          <EnquiryForm labelledby="enquire-title" idPrefix="membership" />
+        </div>
+
+        <div class="join__plate">
+          <Plate photo={photos.coachesMural} ratio="4/5" mobileRatio="4/5" focal="50% 40%" n={4} caption="On the gym floor, under the mural" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw" frame reveal />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ── shared ─────────────────────────────────────────────── */
+  section[id] { scroll-margin-top: var(--header-h); }
+  .sec-head { margin-bottom: clamp(2.5rem, 6vw, 5rem); row-gap: 1.5rem; align-items: end; }
+  .sec-head__aside { max-width: 32rem; }
+  .sec-head__aside .t-lede { margin-bottom: 1.25rem; }
+  @media (min-width: 1024px) {
+    .sec-head__title { grid-column: 1 / 8; }
+    .sec-head__aside { grid-column: 9 / 13; }
+  }
+
+  /* ── 01 opening ─────────────────────────────────────────── */
+  .open { padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .open__eyebrow { margin-bottom: 1.5rem; }
+  .open__serif { margin-top: 1.5rem; }
+  .open__head { row-gap: 3rem; align-items: end; }
+  .open__index-title { padding-bottom: 0.85rem; border-bottom: 1px solid var(--rule-strong); margin: 0; }
+  .index li { border-bottom: 1px solid var(--rule); }
+  .index__link {
+    display: flex; align-items: baseline; gap: 0.75rem; min-height: var(--tap); padding: 0.7rem 0;
+    text-decoration: none; color: var(--fg); font-size: 0.9375rem;
+    transition: color var(--motion-fast) var(--ease-premium);
+  }
+  .index__link:hover { color: var(--color-smoked-oak); }
+  .index__no { font-family: var(--font-display); font-weight: 650; font-stretch: 112%; font-size: 0.6875rem; letter-spacing: 0.12em; color: var(--accent-text); }
+  .index__dim { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--rule); transform: translateY(-0.25em); }
+  .index__from { color: var(--fg-muted); font-size: 0.8125rem; white-space: nowrap; }
+  .index__from b { color: var(--fg); font-family: var(--font-display); font-weight: 700; font-stretch: 84%; font-size: 1.0625rem; margin-left: 0.2rem; }
+
+  .open__body { margin-top: clamp(3rem, 7vw, 6rem); row-gap: 2.5rem; align-items: start; }
+  .open__lede { max-width: 26rem; color: var(--fg-muted); }
+  .open__lede .link { color: var(--fg); }
+  @media (max-width: 767.98px) { .open__plate { margin-right: calc(-1 * var(--inline-pad-vw)); margin-left: calc(-1 * var(--inline-pad-vw)); } .open__plate :global(.plate__caption) { padding-inline: var(--page-gutter); } }
+  @media (min-width: 768px) {
+    .open__title { grid-column: 1 / 7; }
+    .open__index { grid-column: 1 / 7; }
+    .open__lede { grid-column: 1 / 4; padding-top: 0.5rem; }
+    .open__plate { grid-column: 4 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .open__title { grid-column: 1 / 8; }
+    .open__index { grid-column: 9 / 13; }
+    .open__lede { grid-column: 1 / 4; }
+    .open__plate { grid-column: 5 / -1; }
+  }
+
+  /* ── 02 monthly: the big tariff ─────────────────────────── */
+  .monthly { padding-top: clamp(3rem, 6vw, 6rem); }
+  .tariff { width: 100%; display: block; border-top: 1px solid var(--rule-strong); }
+  .tariff tbody, .tariff thead { display: block; }
+  .tariff tr { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
+  .tariff__head tr { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  .tariff__head th { font-family: var(--font-display); font-weight: 640; font-stretch: 118%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); text-align: left; }
+  .tariff__head th:nth-child(2) { display: none; }
+  .tariff__num-h { text-align: right !important; }
+  .tariff__row { padding: clamp(1.75rem, 4vw, 3rem) 0; border-bottom: 1px solid var(--rule); row-gap: 0.75rem; align-items: end; }
+  .tariff__name { text-align: left; font-weight: inherit; grid-column: 1; grid-row: 1; align-self: start; }
+  .tariff__plan { display: block; font-family: var(--font-display); text-transform: uppercase; font-weight: 720; font-stretch: 82%; font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1; }
+  .tariff__label { display: block; margin-top: 0.6rem; color: var(--color-smoked-oak); font-size: 0.6875rem; }
+  .tariff__note { grid-column: 1; grid-row: 2; color: var(--fg-muted); font-size: 0.9375rem; line-height: 1.5; max-width: 16rem; }
+  .tariff__price { grid-column: 2; grid-row: 1 / 3; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
+  .tariff__fig { font-size: clamp(4.25rem, 19vw, 12.5rem); }
+  .tariff__row--lead .tariff__fig { color: var(--color-smoked-oak); }
+  .tariff__per { color: var(--fg-muted); font-size: 0.875rem; }
+  .tariff__foot { margin-top: 1.25rem; }
+  .tariff__foot .link { color: var(--fg); }
+  @media (min-width: 768px) {
+    .tariff tr { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); align-items: end; }
+    .tariff__head th:nth-child(2) { display: block; }
+    .tariff__name, .tariff__note, .tariff__price { grid-row: 1; }
+    .tariff__note { grid-column: 2; padding-bottom: 0.5rem; }
+    .tariff__price { grid-column: 3; flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 1rem; }
+    .tariff__name { align-self: end; padding-bottom: 0.5rem; }
+  }
+
+  /* ── 03 passes: the ledger ──────────────────────────────── */
+  .passes { padding-top: clamp(2rem, 4vw, 4rem); }
+  .passes__grid { row-gap: 2.5rem; }
+  .passes__eyebrow { margin-top: 1.5rem; }
+  .passes__intro { margin-top: 0.75rem; max-width: 20rem; }
+  .ledger { width: 100%; display: block; border-top: 1px solid var(--rule-strong); }
+  .ledger thead, .ledger tbody { display: block; }
+  .ledger tr { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: baseline; }
+  .ledger__head tr { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  .ledger__head th { text-align: left; font-family: var(--font-display); font-weight: 640; font-stretch: 118%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
+  .ledger__head th:nth-child(2) { display: none; }
+  .ledger__num-h { text-align: right !important; }
+  .ledger__row { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); row-gap: 0.2rem; }
+  .ledger__name { grid-column: 1; grid-row: 1; text-align: left; font-weight: 500; font-size: 1.0625rem; }
+  .ledger__q { display: block; font-size: 0.8125rem; font-weight: 420; color: var(--fg-muted); margin-top: 0.2rem; }
+  .ledger__q .link { color: var(--fg); }
+  .ledger__per { grid-column: 1; grid-row: 2; color: var(--fg-muted); font-size: 0.875rem; }
+  .ledger__fig { grid-column: 2; grid-row: 1 / 3; align-self: center; text-align: right; font-family: var(--font-display); font-weight: 740; font-stretch: 74%; font-size: clamp(2rem, 7vw, 3.5rem); line-height: 0.9; letter-spacing: -0.01em; }
+  @media (min-width: 768px) {
+    .ledger tr { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr); }
+    .ledger__head th:nth-child(2) { display: block; }
+    .ledger__name, .ledger__per, .ledger__fig { grid-row: 1; }
+    .ledger__per { grid-column: 2; }
+    .ledger__fig { grid-column: 3; align-self: baseline; }
+    .ledger__row { padding: 1.4rem 0; }
+  }
+  @media (min-width: 1024px) {
+    .passes__head { grid-column: 1 / 5; }
+    .ledger { grid-column: 6 / 13; }
+  }
+
+  /* ── 04 bundles ─────────────────────────────────────────── */
+  .bundle { width: 100%; table-layout: fixed; }
+  .bundle caption { text-align: left; padding-bottom: 1rem; }
+  .bundle thead th {
+    text-align: right; padding-bottom: 0.85rem; border-bottom: 1px solid var(--rule-strong);
+    font-family: var(--font-display); font-weight: 640; font-stretch: 112%; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-smoked-oak);
+  }
+  .bundle thead th:first-child { width: 28%; }
+  .bundle tbody tr { border-bottom: 1px solid var(--rule); }
+  .bundle tbody th { text-align: left; font-weight: 600; font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); padding: 1.25rem 0.5rem 1.25rem 0; }
+  .bundle td { text-align: right; padding: 1.25rem 0; }
+  .bundle__fig { font-family: var(--font-display); font-weight: 740; font-stretch: 74%; font-size: clamp(1.2rem, 5.4vw, 5.5rem); line-height: 0.9; letter-spacing: -0.01em; }
+  .bundle__lead .bundle__fig { color: var(--color-smoked-oak); }
+  .only-mobile-sr { display: none; }
+  @media (max-width: 767.98px) { .only-mobile-sr { display: inline; } }
+  @media (min-width: 768px) {
+    .bundle thead th { font-size: 0.75rem; letter-spacing: 0.16em; }
+    .bundle tbody th { font-size: 1.125rem; padding: 2rem 0; }
+    .bundle td { padding: 1.75rem 0; }
+  }
+
+  .bundle__badges { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 1.5rem 0 0; color: var(--fg-muted); font-size: 0.6875rem; }
+  .bundle__badge { position: relative; padding-left: 0.9rem; }
+  .bundle__badge::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; margin-top: -3px; border: 1px solid var(--accent-text); }
+  .bundles__eyebrow { margin-bottom: 1.25rem; }
+
+  .bundles__lower { margin-top: clamp(3.5rem, 8vw, 7rem); row-gap: 3rem; align-items: end; }
+  .compare { width: 100%; font-size: 0.875rem; }
+  .compare caption { text-align: left; padding-bottom: 1.25rem; }
+  .compare__cap { display: block; margin-top: 0.6rem; color: var(--fg-muted); max-width: 30rem; line-height: 1.55; }
+  .compare thead th { text-align: right; font-weight: 600; font-size: 0.75rem; color: var(--fg-muted); padding: 0 0 0.75rem 0.5rem; border-bottom: 1px solid var(--rule-strong); vertical-align: bottom; line-height: 1.3; }
+  .compare thead th:first-child { text-align: left; padding-left: 0; }
+  .compare td { text-align: right; padding: 0.75rem 0 0.75rem 0.5rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .compare tbody th[scope="row"] { text-align: left; font-weight: 500; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .compare__tier th { text-align: left; padding: 1.5rem 0 0.5rem; font-family: var(--font-display); font-weight: 640; font-stretch: 118%; font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg); }
+  .compare__calc { color: var(--fg-muted); display: none; }
+  .compare__diff { color: var(--color-smoked-oak); font-weight: 600; }
+  .compare__note { margin-top: 1.25rem; max-width: 30rem; }
+  .bundles__flyer { max-width: 15rem; }
+  @media (min-width: 768px) {
+    .compare { font-size: 0.9375rem; }
+    .compare__calc { display: inline; }
+    .bundles__compare { grid-column: 1 / 7; }
+    .bundles__flyer { grid-column: 7 / -1; justify-self: end; max-width: 17rem; width: 100%; }
+  }
+  @media (min-width: 1024px) {
+    .bundles__compare { grid-column: 1 / 8; }
+    .bundles__flyer { grid-column: 10 / 13; max-width: none; }
+  }
+
+  /* ── 05 recovery ────────────────────────────────────────── */
+  .recovery__grid { row-gap: 3rem; align-items: center; }
+  .recovery__intro { margin-top: 1.5rem; max-width: 32rem; color: var(--fg-muted); }
+  .addon { margin-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule); padding: 1.25rem 0 1.5rem; }
+  .addon__row dt { margin-bottom: 1rem; }
+  .addon__price { display: flex; align-items: flex-end; gap: 1.25rem; }
+  .addon__fig { font-size: clamp(4.25rem, 12vw, 9rem); color: var(--color-ember); }
+  .addon__per { color: var(--fg-muted); font-size: 0.9375rem; line-height: 1.4; padding-bottom: 0.25rem; }
+  .addon__list li { display: grid; gap: 0.2rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); color: var(--fg-muted); font-size: 0.9375rem; }
+  .addon__list b { color: var(--fg); font-weight: 600; }
+  .recovery__close { margin: 2rem 0 1.5rem; }
+  @media (min-width: 768px) {
+    .recovery__plate { grid-column: 1 / 5; }
+    .recovery__text { grid-column: 5 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .recovery__plate { grid-column: 1 / 6; }
+    .recovery__text { grid-column: 7 / 12; }
+  }
+
+  /* ── 06 good to know ────────────────────────────────────── */
+  .know__grid { row-gap: 3rem; }
+  .know__intro { margin-top: 1.25rem; max-width: 24rem; color: var(--fg-muted); }
+  .know__h { padding-bottom: 0.85rem; border-bottom: 1px solid var(--rule-strong); color: var(--accent-text); }
+  .know__list > div { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+  .know__list dt { font-weight: 650; font-size: 0.9375rem; margin-bottom: 0.25rem; }
+  .know__list dd { color: var(--fg-muted); font-size: 0.9375rem; line-height: 1.6; }
+  .know__cta { margin-top: 2rem; }
+  @media (min-width: 768px) {
+    .know__head { grid-column: 1 / -1; }
+    .know__col { grid-column: span 4; }
+  }
+  @media (min-width: 1024px) {
+    .know__head { grid-column: 1 / 5; }
+    .know__col:nth-of-type(2) { grid-column: 5 / 9; }
+    .know__col:nth-of-type(3) { grid-column: 9 / 13; }
+  }
+
+  /* ── 07 join ────────────────────────────────────────────── */
+  .join__grid { row-gap: 3.5rem; }
+  .join__body { margin-top: 1.5rem; max-width: 30rem; }
+  .join__contact { margin-top: 2.5rem; border-top: 1px solid var(--rule-strong); }
+  .join__contact > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .join__contact dd { font-size: 0.9375rem; line-height: 1.6; }
+  .join__contact .link { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
+  .join__visit { margin-top: 2rem; }
+  .join__form { border-top: 1px solid var(--color-smoked-oak); padding-top: 2.5rem; }
+  .join__form-intro { margin: 1rem 0 2rem; font-size: 0.9375rem; max-width: 28rem; }
+  .join__plate { max-width: 26rem; }
+  @media (min-width: 768px) {
+    .join__intro { grid-column: 1 / 5; }
+    .join__form { grid-column: 5 / -1; }
+    .join__plate { grid-column: 1 / 5; }
+  }
+  @media (min-width: 1024px) {
+    .join__intro { grid-column: 1 / 6; grid-row: 1; }
+    .join__plate { grid-column: 1 / 5; grid-row: 2; }
+    .join__form { grid-column: 8 / 13; grid-row: 1 / 3; align-self: start; position: sticky; top: calc(var(--header-h) + 2rem); }
+  }
+</style>

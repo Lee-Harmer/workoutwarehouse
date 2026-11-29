@@ -1,0 +1,484 @@
+---
+/**
+ * Contact — the back page of the magazine: the fastest page on the site to get an answer from.
+ * Composition: no hero image. The page opens on a ruled directory (address, phone, email, hours)
+ * set like a colophon, so every answer is in the first screen; then a drawn location plate whose
+ * Google map loads only on request; the enquiry form; and, on Limestone, the socials and three
+ * Instagram reels as type plates (Instagram's player loads only on request).
+ *
+ * Sheets: 01 directory (Black) · 02 location (Gunmetal) · 03 enquire (Black) · 04 online (Limestone)
+ *         · 05 footer. Plates: PL. 01 location · PL. 02–04 reels. No photographs, no framed plates.
+ * Third parties: nothing from Google or Instagram is requested until the visitor clicks.
+ * WhatsApp: rendered only when `whatsapp.url` is set in src/data/contact.ts (no dead link, P-9).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Datum from '../components/Datum.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { business, addressFull, directionsUrl, mapsSearchUrl, mapEmbedUrl, mapTitle } from '../data/business';
+import { phone, phoneInternational, email, whatsapp, carWashContact, telHref, mailHref } from '../data/contact';
+import { openingHours, publicHolidayHours } from '../data/hours';
+import { socials } from '../data/socials';
+import { reels, reelsCopy, socialsCopy, reelIframeAllow } from '../data/reels';
+import { carWashCopy } from '../data/carwash';
+import { joinCopy } from '../data/membership';
+import { localBusinessJsonLd } from '../lib/jsonld';
+import { timeRange, pad2 } from '../lib/format';
+
+const TOTAL = 5;
+const title = 'Contact — The Workout Warehouse';
+// Original meta description (contact.html), re-set in 24-hour times from src/data.
+const description = `Find ${business.name} at ${business.address.street}, ${business.address.town}. Call ${phone.display} or email ${email}. Open Mon–Fri 05:00–19:00, Sat 06:00–11:00.`;
+
+const ig = socials.find((s) => s.id === 'instagram')!;
+const socialRows = socials.map((s) => ({
+  ...s,
+  detail: s.id === 'instagram' ? s.handle : s.id === 'facebook' ? 'facebook.com/wwarehouse' : 'Reviews, photos and directions',
+}));
+---
+<BaseLayout title={title} description={description} path="/contact" enquireTarget="#enquire" sheets={TOTAL} jsonLd={localBusinessJsonLd()}>
+  <!-- 01 · Directory -->
+  <section class="section ground--black dir" id="details" aria-labelledby="contact-title">
+    <div class="wrap">
+      <Datum n={1} label="Get in touch" total={TOTAL} />
+      <div class="grid dir__head">
+        <p class="t-label t-label--oak dir__eyebrow">We’re here for you</p>
+        <h1 class="t-hero dir__title" id="contact-title">Find us.<br />Train with us.</h1>
+        <p class="t-lede dir__lede">{business.address.street}, {business.address.town}. Open Monday to Saturday. Call, email, or simply walk in.</p>
+      </div>
+
+      <div class="dir__table">
+        <div class="dir__cell dir__cell--visit">
+          <h2 class="t-label t-label--muted dir__k">Address</h2>
+          <address class="dir__v dir__v--addr">
+            {addressFull.map((line) => <span>{line}</span>)}
+          </address>
+          <a class="link-arrow dir__go" href={directionsUrl} data-track="directions" target="_blank" rel="noopener">
+            <span>Get directions<span class="sr-only"> in Google Maps (opens in a new tab)</span></span><span class="arrow" aria-hidden="true"></span>
+          </a>
+        </div>
+        <div class="dir__cell">
+          <h2 class="t-label t-label--muted dir__k">Phone</h2>
+          <a class="dir__v dir__big t-num" href={telHref(phone)} data-track="call">{phone.display}</a>
+          <p class="dir__note t-num">From outside South Africa: {phoneInternational}</p>
+        </div>
+        <div class="dir__cell">
+          <h2 class="t-label t-label--muted dir__k">Email</h2>
+          <a class="dir__v dir__big dir__mail" href={mailHref('Enquiry')} data-track="email">{email.split('@')[0]}@<wbr />{email.split('@')[1]}</a>
+          <p class="dir__note">We reply to every message.</p>
+        </div>
+        {whatsapp.url && (
+          <div class="dir__cell">
+            <h2 class="t-label t-label--muted dir__k">WhatsApp</h2>
+            <a class="dir__v dir__big" href={whatsapp.url} data-track="whatsapp" target="_blank" rel="noopener">Message us</a>
+          </div>
+        )}
+      </div>
+
+      <div class="grid dir__lower">
+        <div class="hours" id="hours">
+          <table class="hours__table t-num">
+            <caption class="t-label t-label--muted">Opening hours</caption>
+            <thead class="sr-only">
+              <tr><th scope="col">Days</th><th scope="col">Hours</th></tr>
+            </thead>
+            <tbody>
+              {openingHours.map((p) => (
+                <tr class:list={{ 'is-closed': !p.opens }}>
+                  <th scope="row">{p.longLabel}</th>
+                  <td>{p.opens && p.closes ? timeRange(p.opens, p.closes) : 'Closed'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {publicHolidayHours.text
+            ? <p class="hours__note">{publicHolidayHours.text}</p>
+            : <p class="hours__note">Public holidays: hours to be confirmed. Please call ahead.</p>}
+        </div>
+
+        <div class="wash">
+          <h2 class="t-label t-label--muted dir__k">Car wash — contact {carWashContact.name}</h2>
+          <a class="dir__v wash__no t-num" href={telHref(carWashContact.phone)} data-track="call">{carWashContact.phone.display}</a>
+          <p class="dir__note">{carWashCopy.booking}</p>
+          <a class="link-arrow" href="/the-club#car-wash"><span>Car wash prices</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Location -->
+  <section class="section ground--gunmetal loc" id="map" aria-labelledby="loc-title">
+    <div class="wrap">
+      <Datum n={2} label="Location" total={TOTAL} />
+      <div class="grid loc__grid">
+        <div class="loc__text">
+          <h2 class="t-display loc__title" id="loc-title">Getting<br />here.</h2>
+          <p class="t-muted loc__body">In {business.address.town}, {business.address.province}. The car wash is at the same address, so your car can be cleaned while you train.</p>
+          <ul class="loc__links">
+            <li>
+              <a class="link-arrow" href={directionsUrl} data-track="directions" target="_blank" rel="noopener"><span>Get directions<span class="sr-only"> (Google Maps, opens in a new tab)</span></span><span class="arrow" aria-hidden="true"></span></a>
+            </li>
+            <li>
+              <a class="link-arrow" href={mapsSearchUrl} data-track="directions" target="_blank" rel="noopener"><span>Open in Google Maps<span class="sr-only"> (opens in a new tab)</span></span><span class="arrow" aria-hidden="true"></span></a>
+            </li>
+          </ul>
+        </div>
+
+        <figure class="loc__fig">
+          <div class="plate-map" data-map data-src={mapEmbedUrl} data-title={mapTitle}>
+            <div class="plate-map__drawing" aria-hidden="true">
+              <span class="plate-map__axis plate-map__axis--x"></span>
+              <span class="plate-map__axis plate-map__axis--y"></span>
+              <span class="plate-map__mark"></span>
+            </div>
+            <div class="plate-map__label">
+              <p class="t-label t-label--oak">Site</p>
+              <p class="plate-map__addr">{business.address.street}</p>
+              <p class="plate-map__town">{business.address.town} · {business.address.province} · {business.address.postalCode}</p>
+              <div class="plate-map__actions">
+                <button type="button" class="btn btn--secondary btn--sm plate-map__load" data-map-load hidden>
+                  <span>Load map</span>
+                </button>
+                <noscript><a class="link-arrow" href={mapsSearchUrl} target="_blank" rel="noopener"><span>Open in Google Maps</span><span class="arrow" aria-hidden="true"></span></a></noscript>
+              </div>
+              <p class="plate-map__privacy" data-map-note hidden>Loading the map connects to Google, which may set cookies.</p>
+            </div>
+          </div>
+          <figcaption class="caption"><span class="caption__no">PL. 01</span><span>Location, 29 Bell Street, Howick. The map loads only when you ask for it.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Enquire -->
+  <section class="section ground--black enq" aria-labelledby="enq-title">
+    <div class="wrap">
+      <Datum n={3} label="Enquire" total={TOTAL} variant="plain" />
+      <div class="grid enq__grid">
+        <div class="enq__text">
+          <h2 class="t-display enq__title" id="enq-title">Arrange<br />a visit.</h2>
+          <p class="t-lede enq__lede">{joinCopy.body}</p>
+          <p class="t-serif t-serif--sm enq__serif">Make this your space.</p>
+          <dl class="enq__direct">
+            <div><dt class="t-label t-label--muted">Call</dt><dd><a href={telHref(phone)} data-track="call" class="t-num">{phone.display}</a></dd></div>
+            <div><dt class="t-label t-label--muted">Email</dt><dd><a href={mailHref('Membership enquiry')} data-track="email">{email}</a></dd></div>
+            {whatsapp.url && <div><dt class="t-label t-label--muted">WhatsApp</dt><dd><a href={whatsapp.url} data-track="whatsapp" target="_blank" rel="noopener">Message us</a></dd></div>}
+          </dl>
+          <a class="link-arrow" href="/membership"><span>Discover Membership</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+        <div class="enq__form" id="enquire">
+          <h3 class="t-h3 enq__form-title" id="enquire-title">Or leave your details</h3>
+          <p class="t-muted enq__form-intro">Tell us how to reach you and we’ll come back to you. Your details are used only to answer you (<a class="link" href="/privacy">privacy notice</a>).</p>
+          <EnquiryForm labelledby="enquire-title" idPrefix="contact" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Online -->
+  <section class="section ground--limestone online" id="socials" aria-labelledby="online-title">
+    <div class="wrap">
+      <Datum n={4} label={socialsCopy.eyebrow} total={TOTAL} />
+      <div class="grid online__head">
+        <h2 class="t-display online__title" id="online-title">{socialsCopy.heading}</h2>
+        <p class="t-lede online__body">{socialsCopy.body}</p>
+      </div>
+
+      <ul class="online__list">
+        {socialRows.map((s, i) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener">
+              <span class="online__no t-num" aria-hidden="true">{pad2(i + 1)}</span>
+              <span class="online__name">{s.label}<span class="sr-only"> (opens in a new tab)</span></span>
+              <span class="online__detail">{s.detail}</span>
+              <span class="arrow" aria-hidden="true"></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="reels" id="reels">
+        <div class="reels__head">
+          <p class="t-label t-label--oak">{reelsCopy.eyebrow}</p>
+          <h3 class="t-h2 reels__title">{reelsCopy.heading}</h3>
+          <p class="t-muted reels__body">{reelsCopy.body}</p>
+        </div>
+        <ol class="reels__list">
+          {reels.map((r, i) => (
+            <li class="reel">
+              <figure class="reel__fig">
+                <div class="reel__plate" data-reel data-src={r.embedUrl} data-title={r.title} data-allow={reelIframeAllow}>
+                  <div class="reel__face">
+                    <p class="t-label reel__label">{r.label ?? 'Reel'}</p>
+                    {r.excerpt && (
+                      <blockquote class="reel__quote" cite={r.url}>
+                        <p>{r.excerpt}</p>
+                      </blockquote>
+                    )}
+                    <div class="reel__actions">
+                      <a class="reel__out" href={r.url} target="_blank" rel="noopener">
+                        <span>Watch on Instagram</span><span class="sr-only"> — {r.title} (opens in a new tab)</span><span class="arrow" aria-hidden="true"></span>
+                      </a>
+                      <button type="button" class="reel__play" data-reel-load hidden aria-label={`Play here: ${r.title}`}>Play here</button>
+                    </div>
+                  </div>
+                </div>
+                <figcaption class="caption">
+                  <span class="caption__no">PL. {pad2(i + 2)}</span>
+                  <span>{r.title.replace('Instagram reel: ', '').replace(/^./, (c) => c.toUpperCase())}{r.excerptSource ? ` · text from the reel’s ${r.excerptSource}` : ''}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+        <p class="reels__note">“Play here” loads Instagram’s player, which may set cookies. Follow <a class="link" href={ig.url} target="_blank" rel="noopener">{ig.handle}</a> for more.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Click-to-load third-party frames. Nothing is requested from Google or Instagram before a click.
+  const make = (src: string, title: string, allow?: string) => {
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.title = title;
+    f.loading = 'lazy';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    if (allow) f.allow = allow;
+    f.setAttribute('allowfullscreen', '');
+    return f;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((plate) => {
+    const btn = plate.querySelector<HTMLButtonElement>('[data-map-load]');
+    const note = plate.querySelector<HTMLElement>('[data-map-note]');
+    if (!btn) return;
+    btn.hidden = false;
+    if (note) note.hidden = false;
+    btn.addEventListener('click', () => {
+      const frame = make(plate.dataset.src!, plate.dataset.title!);
+      frame.className = 'plate-map__frame';
+      plate.classList.add('is-loaded');
+      plate.append(frame);
+      plate.querySelector('.plate-map__label')?.remove();
+      frame.focus();
+    }, { once: true });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-reel]').forEach((plate) => {
+    const btn = plate.querySelector<HTMLButtonElement>('[data-reel-load]');
+    if (!btn) return;
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const frame = make(plate.dataset.src!, plate.dataset.title!, plate.dataset.allow);
+      frame.className = 'reel__frame';
+      frame.setAttribute('scrolling', 'no');
+      plate.classList.add('is-loaded');
+      plate.querySelector('.reel__face')?.remove();
+      plate.append(frame);
+      frame.focus();
+    }, { once: true });
+  });
+</script>
+
+<style>
+  /* ── 01 Directory ─────────────────────────────────────────── */
+  .dir { padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)); }
+  .dir__head { row-gap: 1.25rem; margin-bottom: clamp(3rem, 7vw, 6rem); align-items: end; }
+  .dir__title { font-size: clamp(3rem, 11vw, 8.5rem); }
+  .dir__lede { max-width: 26rem; color: var(--fg-muted); }
+
+  .dir__table { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--rule-strong); }
+  .dir__cell { display: grid; align-content: start; gap: 0.75rem; padding: 1.5rem 0 1.75rem; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .dir__k { margin: 0; }
+  .dir__v { color: var(--fg); text-decoration: none; font-style: normal; }
+  .dir__v--addr { display: grid; font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 600; line-height: 1.45; }
+  .dir__big {
+    display: inline-flex; align-items: center; min-height: var(--tap); justify-self: start;
+    font-family: var(--font-display); font-weight: 720; font-stretch: 80%; letter-spacing: -0.01em;
+    font-size: clamp(2rem, 3.6vw, 3.5rem); line-height: 1;
+    background: linear-gradient(var(--accent-text), var(--accent-text)) left bottom / 0 1px no-repeat;
+    transition: background-size var(--motion-normal) var(--ease-premium), color var(--motion-fast);
+  }
+  .dir__big:hover { background-size: 100% 1px; color: var(--color-oak-hover); }
+  .dir__mail { font-size: clamp(1.375rem, 2vw, 2rem); font-stretch: 86%; text-transform: none; }
+  .dir__note { margin: 0; font-size: 0.875rem; color: var(--fg-muted); }
+  .dir__go { justify-self: start; margin-top: 0.25rem; }
+
+  .dir__lower { margin-top: clamp(3rem, 6vw, 5rem); row-gap: 3rem; }
+  .hours__table { width: 100%; border-collapse: collapse; }
+  .hours__table caption { text-align: left; padding-bottom: 1rem; }
+  .hours__table tr { border-bottom: 1px solid var(--rule); }
+  .hours__table tbody tr:first-child { border-top: 1px solid var(--rule-strong); }
+  .hours__table th, .hours__table td { padding: 1.1rem 0; text-align: left; vertical-align: baseline; }
+  .hours__table th { font-weight: 600; font-size: 1rem; }
+  .hours__table td {
+    text-align: right; font-family: var(--font-display); font-weight: 680; font-stretch: 84%;
+    font-size: clamp(1.375rem, 2.2vw, 2rem); letter-spacing: -0.005em;
+  }
+  .hours__table .is-closed td { color: var(--fg-muted); font-weight: 560; }
+  .hours__note { margin: 1rem 0 0; font-size: 0.875rem; color: var(--fg-muted); }
+
+  .wash { display: grid; align-content: start; gap: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--rule-strong); }
+  .wash__no { font-family: var(--font-display); font-weight: 700; font-stretch: 84%; font-size: clamp(1.5rem, 2.4vw, 2.25rem); min-height: var(--tap); display: inline-flex; align-items: center; justify-self: start; }
+  .wash__no:hover { color: var(--color-oak-hover); }
+  .wash .link-arrow { justify-self: start; }
+
+  @media (min-width: 768px) {
+    .dir__eyebrow { grid-column: 1 / -1; }
+    .dir__title { grid-column: 1 / 6; }
+    .dir__lede { grid-column: 6 / -1; }
+    .dir__table { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .dir__cell--visit { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .dir__cell--visit .dir__k { grid-column: 1 / -1; }
+    .hours { grid-column: 1 / 6; }
+    .wash { grid-column: 6 / -1; border-top: 0; padding-top: 0; }
+  }
+  @media (min-width: 1024px) {
+    .dir__title { grid-column: 1 / 9; }
+    .dir__lede { grid-column: 9 / 13; }
+    .dir__table { grid-template-columns: 4fr 4fr 4fr; column-gap: 0; }
+    .dir__table:has(> :nth-child(4)) { grid-template-columns: 3fr 3fr 4fr 2fr; }
+    .dir__cell { padding: 2rem var(--col-gap) 2.25rem 0; }
+    .dir__cell + .dir__cell { padding-left: var(--col-gap); border-left: 1px solid var(--rule); }
+    .dir__cell--visit { grid-column: auto; grid-template-columns: 1fr; align-items: start; }
+    .hours { grid-column: 1 / 7; }
+    .wash { grid-column: 8 / 12; padding-top: 2.6rem; }
+  }
+
+  /* ── 02 Location ──────────────────────────────────────────── */
+  .loc__grid { row-gap: 2.5rem; align-items: end; }
+  .loc__body { margin-top: 1.5rem; max-width: 24rem; }
+  .loc__links { margin-top: 1.5rem; display: grid; gap: 0.25rem; }
+  .loc__fig { margin: 0; }
+
+  .plate-map {
+    position: relative; overflow: hidden; aspect-ratio: 4 / 5;
+    background-color: var(--color-forged-black);
+    border: 1px solid var(--border-subtle);
+  }
+  .plate-map.is-loaded { background: var(--color-forged-black); }
+  .plate-map__drawing {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(to right, rgb(56 65 71 / 0.55) 0 1px, transparent 1px 12.5%),
+      repeating-linear-gradient(to bottom, rgb(56 65 71 / 0.55) 0 1px, transparent 1px 10%);
+  }
+  .plate-map__axis { position: absolute; background: rgb(209 165 121 / 0.45); }
+  .plate-map__axis--x { left: 0; right: 0; top: 38%; height: 1px; }
+  .plate-map__axis--y { top: 0; bottom: 0; left: 62.5%; width: 1px; }
+  .plate-map__mark {
+    position: absolute; top: 38%; left: 62.5%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border: 1px solid var(--color-ember); background: var(--color-forged-black);
+  }
+  .plate-map__mark::after { content: ""; position: absolute; inset: 4px; background: var(--color-ember); }
+  .plate-map__label {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 1.5rem 1.25rem 1.5rem;
+    background: linear-gradient(180deg, rgb(19 23 27 / 0), rgb(19 23 27 / 0.92) 30%);
+    display: grid; gap: 0.4rem;
+  }
+  .plate-map__addr {
+    margin: 0; font-family: var(--font-display); text-transform: uppercase; font-weight: 760; font-stretch: 76%;
+    font-size: clamp(2rem, 5vw, 3.75rem); line-height: 0.92; letter-spacing: -0.012em;
+  }
+  .plate-map__town { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+  .plate-map__actions { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .plate-map__privacy { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--text-secondary); }
+  .plate-map :global(.plate-map__frame) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.35) contrast(1.02); }
+
+  @media (min-width: 768px) {
+    .plate-map { aspect-ratio: 16 / 10; }
+    .plate-map__label { right: auto; max-width: 30rem; background: linear-gradient(90deg, rgb(19 23 27 / 0.94), rgb(19 23 27 / 0.82)); padding: 2rem; }
+    .loc__text { grid-column: 1 / 4; }
+    .loc__fig { grid-column: 4 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .loc__text { grid-column: 1 / 5; align-self: start; }
+    .loc__fig { grid-column: 5 / -1; }
+    .plate-map { aspect-ratio: 16 / 9; }
+  }
+
+  /* ── 03 Enquire ───────────────────────────────────────────── */
+  .enq__grid { row-gap: 4rem; align-items: start; }
+  .enq__lede { margin-top: 1.75rem; max-width: 28rem; }
+  .enq__serif { margin-top: 2rem; color: var(--accent-text); }
+  .enq__direct { margin: 2.5rem 0 1.5rem; border-top: 1px solid var(--rule-strong); max-width: 28rem; }
+  .enq__direct div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--rule); }
+  .enq__direct dd { margin: 0; }
+  .enq__direct a { display: inline-flex; align-items: center; min-height: 3.25rem; font-weight: 700; text-decoration: none; color: var(--fg); overflow-wrap: anywhere; }
+  .enq__direct a:hover { color: var(--accent-text); }
+  .enq__form { scroll-margin-top: calc(var(--header-h) + 1rem); padding-top: 2.5rem; border-top: 1px solid var(--color-smoked-oak); }
+  .enq__form-title { margin-bottom: 1rem; }
+  .enq__form-intro { margin-bottom: 2rem; font-size: 0.9375rem; }
+  @media (min-width: 768px) {
+    .enq__text { grid-column: 1 / 5; }
+    .enq__form { grid-column: 5 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .enq__text { grid-column: 1 / 6; }
+    .enq__form { grid-column: 7 / 12; }
+  }
+
+  /* ── 04 Online ────────────────────────────────────────────── */
+  .online__head { row-gap: 1.5rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); align-items: end; }
+  .online__body { max-width: 30rem; }
+  .online__list { border-top: 1px solid var(--rule-strong); }
+  .online__list li { border-bottom: 1px solid var(--rule); }
+  .online__list a {
+    display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; column-gap: 1rem;
+    min-height: 4.5rem; padding: 1rem 0; color: var(--fg); text-decoration: none;
+  }
+  .online__no { font-family: var(--font-display); font-weight: 650; font-stretch: 112%; font-size: 0.75rem; letter-spacing: 0.14em; color: var(--accent-text); }
+  .online__name { font-family: var(--font-display); text-transform: uppercase; font-weight: 740; font-stretch: 80%; font-size: clamp(1.5rem, 3vw, 2.75rem); line-height: 1; }
+  .online__detail { grid-column: 2; font-size: 0.875rem; color: var(--fg-muted); overflow-wrap: anywhere; }
+  .online__list .arrow { grid-column: 3; grid-row: 1 / span 2; }
+  .online__list a:hover .online__name { color: var(--accent-text); }
+
+  .reels { margin-top: clamp(4rem, 9vw, 8rem); }
+  .reels__head { display: grid; gap: 1rem; margin-bottom: 2.5rem; max-width: 40rem; }
+  .reels__title { margin: 0; }
+  .reels__body { margin: 0; }
+  .reels__list { display: grid; gap: 2.5rem; }
+  .reel__fig { margin: 0; }
+  .reel__plate {
+    position: relative; min-height: 19rem; overflow: hidden;
+    background: var(--color-forged-black); color: var(--color-limestone);
+  }
+  .reel__plate.is-loaded { aspect-ratio: auto; min-height: 0; height: 42rem; max-height: 85vh; background: #fff; }
+  .reel__face { position: relative; height: 100%; min-height: inherit; display: grid; grid-template-rows: auto 1fr auto; padding: 1.5rem; gap: 1rem; }
+  .reel__label { color: var(--color-smoked-oak); margin: 0; }
+  .reel__quote { margin: 0; align-self: center; }
+  .reel__quote p {
+    margin: 0; font-family: var(--font-display); font-weight: 600; font-stretch: 92%;
+    font-size: clamp(1.25rem, 1.7vw, 1.625rem); line-height: 1.18; letter-spacing: -0.005em;
+  }
+  .reel__quote p::before { content: "“"; } .reel__quote p::after { content: "”"; }
+  .reel__actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; }
+  .reel__out, .reel__play {
+    display: inline-flex; align-items: center; gap: 0.6rem; min-height: var(--tap);
+    font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--color-limestone); text-decoration: none;
+    background: none; border: 0; padding: 0; cursor: pointer;
+  }
+  .reel__play { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--color-smoked-oak); }
+  .reel__out:hover, .reel__play:hover { color: var(--color-smoked-oak); }
+  .reel__out:focus-visible, .reel__play:focus-visible { outline: 2px solid var(--color-ember); outline-offset: 3px; }
+  .reel__plate :global(.reel__frame) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .reels__note { margin-top: 2rem; font-size: 0.875rem; color: var(--fg-muted); max-width: 40rem; }
+
+  @media (min-width: 768px) {
+    .online__title { grid-column: 1 / 5; }
+    .online__body { grid-column: 5 / -1; }
+    .reels__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+    .reel__plate { aspect-ratio: 9 / 14; }
+    .reel__face { padding: 1.25rem; }
+  }
+  @media (min-width: 1024px) {
+    .online__title { grid-column: 1 / 7; }
+    .online__body { grid-column: 8 / 12; }
+    .online__list { max-width: calc(100% * 9 / 12); }
+    .reel__plate { aspect-ratio: 4 / 5; }
+    .reel__face { padding: 1.75rem; }
+    .reels__list li:nth-child(2) { margin-top: 4rem; }
+  }
+</style>

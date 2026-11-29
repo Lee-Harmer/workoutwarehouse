@@ -1,0 +1,186 @@
+---
+/**
+ * Footer (brief §13I, design-direction §4 I): statement + CTA, visit block, hours, contact,
+ * navigation (incl. Team / Journal / Contact / Privacy / Events), socials, Leechify credit,
+ * legible full-width WORKOUT WAREHOUSE wordmark and the drawing sign-off (title block).
+ */
+import { Image } from 'astro:assets';
+import Logo from './Logo.astro';
+import { business, addressShort, directionsUrl } from '../data/business';
+import { openingHours } from '../data/hours';
+import { phone, email, carWashContact, telHref, mailHref } from '../data/contact';
+import { socials, credit } from '../data/socials';
+import { footerNav, offerNav, legalNav, enquireHref } from '../data/navigation';
+import leechify from '../assets/brand/leechify-white.png';
+
+export interface Props {
+  /** Enquire target (pages that carry the form pass "#enquire"). */
+  enquireTarget?: string;
+  /** Total sheets on the page, for the sign-off. */
+  sheets?: number;
+  /** Show the footer "Enquire" button (off on pages whose final section already ends on a CTA). */
+  showCta?: boolean;
+}
+const { enquireTarget = enquireHref, sheets, showCta = true } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="footer ground--black" id="site-footer">
+  <div class="wrap">
+    <div class="footer__lead">
+      <a class="footer__brand" href="/" aria-label="The Workout Warehouse, home"><Logo /></a>
+      <p class="footer__statement">{business.blurb}</p>
+      <p class="t-label footer__tagline">{business.taglines.belong}</p>
+      {showCta && <a class="btn btn--primary" href={enquireTarget} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>}
+    </div>
+
+    <div class="footer__cols">
+      <section class="footer__col" aria-labelledby="f-visit">
+        <h2 class="t-label t-label--oak" id="f-visit">Visit</h2>
+        <address>
+          {addressShort[0]}<br />{addressShort[1]}
+        </address>
+        <a class="link-arrow footer__dir" href={directionsUrl} data-track="directions" target="_blank" rel="noopener">
+          <span>Directions</span><span class="arrow" aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <section class="footer__col footer__col--hours" aria-labelledby="f-hours">
+        <h2 class="t-label t-label--oak" id="f-hours">Hours</h2>
+        <dl class="footer__hours t-num">
+          {openingHours.map((p) => (
+            <div>
+              <dt><abbr title={p.longLabel}>{p.label}</abbr></dt>
+              <dd>{p.opens ? `${p.opens}–${p.closes}` : 'Closed'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="footer__col footer__col--contact" aria-labelledby="f-contact">
+        <h2 class="t-label t-label--oak" id="f-contact">Contact</h2>
+        <ul class="footer__links">
+          <li><a href={telHref(phone)} data-track="call">{phone.display}</a></li>
+          <li><a href={mailHref()} data-track="email">{email}</a></li>
+        </ul>
+        <p class="footer__small">Car wash — {carWashContact.name}, <a href={telHref(carWashContact.phone)} data-track="call">{carWashContact.phone.display}</a></p>
+      </section>
+
+      <nav class="footer__col" aria-labelledby="f-nav" id="footer-nav">
+        <h2 class="t-label t-label--oak" id="f-nav">Navigate</h2>
+        <ul class="footer__links">
+          <li><a href="/">Home</a></li>
+          {footerNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {legalNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="footer__col" aria-labelledby="f-offer">
+        <h2 class="t-label t-label--oak" id="f-offer">What we offer</h2>
+        <ul class="footer__links">
+          {offerNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <section class="footer__col" aria-labelledby="f-follow">
+        <h2 class="t-label t-label--oak" id="f-follow">Follow</h2>
+        <ul class="footer__links">
+          {socials.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- Wordmark spans exactly the content width: SVG text with textLength (letter-SPACING adjusts, glyphs are never distorted) -->
+  <div class="footer__word wrap" aria-hidden="true">
+    <svg class="footer__word-line" viewBox="0 0 1000 92" focusable="false">
+      <text x="0" y="91" textLength="1000" lengthAdjust="spacing">WORKOUT WAREHOUSE</text>
+    </svg>
+    <svg class="footer__word-stack" viewBox="0 0 1000 380" focusable="false">
+      <text x="0" y="178">WORKOUT</text>
+      <text x="0" y="378" textLength="1000" lengthAdjust="spacing">WAREHOUSE</text>
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <div class="footer__block t-num" role="group" aria-label="Drawing sign-off">
+      <div><span class="t-label">Project</span><span>{business.name}</span></div>
+      <div><span class="t-label">Site</span><span>{addressShort[0]}, {business.address.town}</span></div>
+      <div><span class="t-label">Drawing</span><span>Digital flagship</span></div>
+      <div><span class="t-label">Sheet</span><span>{sheets ? `${String(sheets).padStart(2, '0')} / ${String(sheets).padStart(2, '0')} — end of drawing` : 'End of drawing'}</span></div>
+    </div>
+    <div class="footer__base">
+      <p>© {year} {business.copyrightHolder}. All rights reserved.</p>
+      <a class="footer__credit" href={credit.url} target="_blank" rel="noopener">
+        <span>{credit.label}</span>
+        <Image src={leechify} alt={credit.name} width={120} height={Math.round(120 * leechify.height / leechify.width)} class="footer__credit-logo" />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { padding-top: var(--section-space); border-top: 1px solid var(--border-subtle); overflow: hidden; }
+  .footer__lead { display: grid; gap: 1.75rem; justify-items: start; align-content: start; max-width: 34rem; }
+  .footer__brand { display: inline-flex; text-decoration: none; min-height: var(--tap); align-items: center; }
+  .footer__statement {
+    margin: 0; font-family: var(--font-body); font-weight: 500;
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.5; text-wrap: pretty; max-width: 28rem;
+  }
+  .footer__tagline { margin: 0; color: var(--color-smoked-oak); }
+  .footer__cols {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem var(--col-gap);
+    margin-top: clamp(3.5rem, 6vw, 5.5rem); padding-top: 2.5rem; border-top: 1px solid var(--border-subtle);
+  }
+  .footer__col h2 { margin-bottom: 1.1rem; }
+  .footer__col address, .footer__links, .footer__small { font-size: 0.9375rem; line-height: 1.7; }
+  .footer__links a, .footer__small a { text-decoration: none; display: inline-flex; min-height: 2rem; align-items: center; overflow-wrap: anywhere; }
+  .footer__col--contact, .footer__col--hours { grid-column: 1 / -1; }
+  .footer__hours dt, .footer__hours dd { white-space: nowrap; }
+  .footer__links a:hover, .footer__small a:hover { color: var(--color-smoked-oak); }
+  .footer__small { margin-top: 0.75rem; color: var(--text-secondary); font-size: 0.8125rem; }
+  .footer__dir { margin-top: 0.5rem; }
+  .footer__hours div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.9375rem; }
+  .footer__hours dt { color: var(--text-secondary); }
+
+  .footer__word { margin-top: clamp(4rem, 9vw, 8rem); }
+  .footer__word svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .footer__word text {
+    font-family: var(--font-display); font-weight: 800; font-stretch: 62%;
+    font-size: 124px; fill: var(--color-structural-steel);
+  }
+  .footer__word-stack text { font-size: 236px; }
+  .footer__word-line { display: none !important; }
+
+  .footer__block {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 2.5rem; border-top: 1px solid var(--text-secondary); border-left: 1px solid var(--border-subtle);
+  }
+  .footer__block > div {
+    display: grid; gap: 0.35rem; padding: 0.875rem 1rem;
+    border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.8125rem; color: var(--text-primary);
+  }
+  .footer__block .t-label { font-size: 0.625rem; color: var(--text-secondary); }
+  .footer__base {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1.5rem 0 max(2rem, env(safe-area-inset-bottom)); font-size: 0.8125rem; color: var(--text-secondary);
+  }
+  .footer__base p { margin: 0; }
+  .footer__credit { display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--tap); text-decoration: none; color: var(--text-secondary); }
+  .footer__credit-logo { width: 96px; height: auto; opacity: 0.55; transition: opacity var(--motion-fast); }
+  .footer__credit:hover .footer__credit-logo { opacity: 0.9; }
+
+  @media (min-width: 768px) {
+    .footer__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .footer__word-line { display: block !important; }
+    .footer__word-stack { display: none !important; }
+    .footer__col--contact, .footer__col--hours { grid-column: auto; }
+    .footer__block { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .footer > .wrap:first-child { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .footer__lead { grid-column: 1 / 5; }
+    .footer__cols { grid-column: 6 / 13; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); margin-top: 0; padding-top: 0; border-top: 0; }
+  }
+
+</style>

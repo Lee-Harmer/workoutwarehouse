@@ -1,0 +1,120 @@
+---
+/**
+ * F · The people — Limestone. Opens on ONE verbatim Google review set large in Instrument Serif,
+ * then the community (photographs at modest size + original community copy), the other two reviews
+ * at modest size, and a quiet ruled link to events. All three reviews verbatim with attribution.
+ * No dated promotion here: ONE-80 facts live in src/data/events.ts for /training#events.
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { testimonials, reviewsUrl } from '../../data/testimonials';
+import { community } from '../../data/amenities';
+import { eventsCopy } from '../../data/events';
+
+const [lead, ...others] = testimonials;
+---
+<section class="section ground--limestone people" aria-labelledby="people-title">
+  <div class="wrap">
+    <Datum n={6} label="The people" total={9} variant="plain" />
+
+    <figure class="lead-quote" data-reveal>
+      <blockquote><p>“{lead!.quote}”</p></blockquote>
+      <figcaption class="lead-quote__by"><span class="lead-quote__name">{lead!.name}</span><span class="lead-quote__src">{lead!.source}</span></figcaption>
+    </figure>
+
+    <div class="grid people__grid">
+      <div class="people__a">
+        <Plate photo={photos.groupFloor} ratio="4/5" n={16} caption="After class" sizes="(min-width: 1024px) 37vw, 100vw" reveal />
+      </div>
+      <div class="people__b">
+        <Plate photo={photos.eventWater} ratio="4/5" focal="50% 45%" n={17} caption="Water station, local event" sizes="(min-width: 1024px) 20vw, 50vw" reveal />
+      </div>
+      <div class="people__body">
+        <h2 class="t-h2 people__title" id="people-title">Good energy. Shared.</h2>
+        <p class="t-lede people__lede">{community.body}</p>
+        <p class="t-muted">Classes run at the same times every week, so the faces become familiar fast. Nobody needs to be an athlete to walk in.</p>
+      </div>
+    </div>
+
+    <section class="reviews" aria-labelledby="reviews-title">
+      <div class="reviews__head">
+        <h3 class="t-label reviews__label" id="reviews-title">From Google reviews</h3>
+        <a class="link-arrow" href={reviewsUrl} target="_blank" rel="noopener"><span>Read reviews on Google</span><span class="arrow" aria-hidden="true"></span><span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+      <ul class="reviews__list">
+        {others.map((t) => (
+          <li class="review">
+            <figure>
+              <blockquote class="review__quote"><p>“{t.quote}”</p></blockquote>
+              <figcaption class="review__by"><span class="review__name">{t.name}</span><span class="review__src">{t.source}</span></figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <a class="event-line" href="/training#events">
+      <span class="t-label event-line__kind">Events and challenges</span>
+      <span class="event-line__text">{eventsCopy.intro}</span>
+      <span class="event-line__go" aria-hidden="true"><span class="arrow"></span></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .lead-quote { margin: 0 0 clamp(3.5rem, 7vw, 6.5rem); max-width: 62rem; }
+  .lead-quote blockquote p {
+    margin: 0; font-family: var(--font-editorial); font-style: italic; font-weight: 400;
+    font-size: clamp(2.25rem, 5.4vw, 5.25rem); line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance;
+    text-indent: -0.4em;
+  }
+  .lead-quote__by { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--rule-strong); max-width: 26rem; }
+  .lead-quote__name { font-weight: 700; }
+  .lead-quote__src { color: var(--fg-muted); font-size: 0.9375rem; }
+
+  .people__b { width: 52%; margin: 1.25rem 0 0 auto; }
+  .people__body { margin-top: 2.5rem; }
+  .people__title { margin-bottom: 1.5rem; }
+  .people__lede { margin-bottom: 1.25rem; }
+
+  .reviews { margin-top: clamp(4rem, 8vw, 7rem); }
+  .reviews__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--rule-strong); }
+  .reviews__label { color: var(--fg-muted); margin: 0; }
+  .review { border-bottom: 1px solid var(--rule); }
+  .review figure { display: grid; gap: 1rem; padding: 1.75rem 0; }
+  .review__quote { font-size: 1.0625rem; line-height: 1.6; font-weight: 500; }
+  .review__by { display: flex; flex-wrap: wrap; gap: 0.15rem 0.75rem; font-size: 0.875rem; }
+  .review__name { font-weight: 700; }
+  .review__src { color: var(--fg-muted); }
+
+  .event-line {
+    display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 2rem; align-items: center;
+    margin-top: clamp(3rem, 6vw, 5rem); padding: 1.25rem 0; min-height: var(--tap);
+    border-bottom: 1px solid var(--rule-strong);
+    text-decoration: none; color: var(--fg);
+  }
+  .event-line__kind { color: var(--accent-text); grid-column: 1; }
+  .event-line__text { grid-column: 1; color: var(--fg-muted); font-size: 0.9375rem; }
+  .event-line__go { grid-column: 2; grid-row: 1 / 3; }
+  .event-line:hover .arrow { transform: translateX(4px); }
+  .event-line:hover .event-line__text { color: var(--fg); }
+
+  @media (min-width: 768px) {
+    .people__a { grid-column: 1 / 5; grid-row: 1 / 3; }
+    .people__b { grid-column: 5 / 8; grid-row: 2; width: auto; margin: 0; align-self: end; }
+    .people__body { grid-column: 5 / -1; grid-row: 1; margin: 0 0 2rem; padding-left: 0.5rem; }
+    .reviews__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+    .review { border-bottom: 0; }
+    .event-line { grid-template-columns: auto 1fr auto; }
+    .event-line__kind, .event-line__text { grid-column: auto; }
+    .event-line__go { grid-column: auto; grid-row: auto; }
+  }
+  @media (min-width: 1024px) {
+    .lead-quote { margin-left: calc((100% + var(--col-gap)) / 12); }
+    .people__a { grid-column: 1 / 6; grid-row: 1 / 3; }
+    .people__b { grid-column: 6 / 9; grid-row: 2; margin-bottom: 2.75rem; }
+    .people__body { grid-column: 8 / 13; grid-row: 1; padding: 0 0 0 1rem; }
+    .people__b { grid-column: 6 / 8; }
+  }
+</style>

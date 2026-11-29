@@ -1,0 +1,64 @@
+---
+/**
+ * Per-page metadata. Every page passes a unique title and description.
+ * Canonical/OG URLs use siteConfig.url (PLACEHOLDER domain until confirmed).
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { siteConfig } from '../config/site';
+import { business } from '../data/business';
+import { photos } from '../data/photos';
+
+export interface Props {
+  /** Full <title>. Convention: "Page — The Workout Warehouse" (home may differ). */
+  title: string;
+  description: string;
+  /** Path for the canonical URL, e.g. "/training". Defaults to the current path. */
+  path?: string;
+  /** Open Graph image (an imported asset). Defaults to the sauna plate. */
+  ogImage?: ImageMetadata;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  /** JSON-LD object(s); serialised safely. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  /** Renders the Google Search Console meta tag. Home page ONLY. */
+  googleVerification?: boolean;
+}
+
+const {
+  title,
+  description,
+  path = Astro.url.pathname,
+  ogImage = photos.saunaEmpty.src,
+  ogImageAlt = photos.saunaEmpty.alt,
+  ogType = 'website',
+  jsonLd,
+  noindex = false,
+  googleVerification = false,
+} = Astro.props;
+
+const base = siteConfig.url.replace(/\/$/, '');
+const cleanPath = path === '/' ? '/' : path.replace(/\/$/, '');
+const canonical = `${base}${cleanPath}`;
+const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
+const ogUrl = new URL(og.src, base + '/').href;
+const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+{googleVerification && <meta name="google-site-verification" content={siteConfig.googleSiteVerification} />}
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={business.name} />
+<meta property="og:locale" content={siteConfig.locale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+{ld && <script type="application/ld+json" set:html={ld} />}

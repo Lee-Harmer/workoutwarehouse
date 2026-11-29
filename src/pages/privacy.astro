@@ -1,0 +1,263 @@
+---
+/**
+ * Privacy notice — a POPIA-aware DRAFT, pending owner approval (docs/placeholders.md P-7).
+ * Written to describe what this website actually does (src/pages/api/enquiry.ts, EnquiryForm,
+ * Analytics, the click-to-load frames on /contact). Statements that depend on build configuration
+ * (Turnstile, Cloudflare Web Analytics) are rendered from src/config/site.ts, so the notice never
+ * claims a service that is switched off, or omits one that is on.
+ * Every owner decision is marked with a visible "TBC". No legal claims beyond what the site does.
+ * noindex while it is a draft (src/config/indexing.mjs).
+ *
+ * Long-form reading layout on Limestone: contents list (sticky on desktop) + a single reading column.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Datum from '../components/Datum.astro';
+import { siteConfig } from '../config/site';
+import { NOINDEX_PATHS } from '../config/indexing.mjs';
+import { business, addressOneLine } from '../data/business';
+import { phone, email, telHref, mailHref } from '../data/contact';
+
+const title = 'Privacy notice — The Workout Warehouse';
+const description =
+  'How The Workout Warehouse handles the details you send through this website: what we collect, why, who helps us, how long we keep it, and your rights under POPIA.';
+
+const analyticsOn = Boolean(siteConfig.analyticsToken);
+const turnstileOn = Boolean(siteConfig.turnstileSiteKey);
+const draftDate = '29 November 2026';
+
+const contents = [
+  ['who', 'Who we are'],
+  ['officer', 'Information Officer'],
+  ['collect', 'What we collect'],
+  ['why', 'Why we use it'],
+  ['basis', 'Our lawful basis'],
+  ['helpers', 'Who helps us process it'],
+  ['spam', 'Spam protection'],
+  ['analytics', 'Analytics and cookies'],
+  ['third', 'Links, maps and Instagram'],
+  ['keep', 'How long we keep it'],
+  ['security', 'Security'],
+  ['rights', 'Your rights'],
+  ['complaints', 'Complaints'],
+  ['photos', 'Photographs in the club'],
+  ['changes', 'Changes to this notice'],
+  ['contact', 'Contact us'],
+] as const;
+---
+<BaseLayout title={title} description={description} path="/privacy" noindex={NOINDEX_PATHS.includes('/privacy')} sheets={2}>
+  <section class="section ground--limestone priv" aria-labelledby="priv-title">
+    <div class="wrap">
+      <Datum n={1} label="Privacy" total={2} variant="plain" />
+
+      <div class="priv__draft" role="note">
+        <p class="t-label">Draft — pending owner approval</p>
+        <p>This notice has not yet been approved by The Workout Warehouse. Items marked <mark class="tbc">TBC</mark> are decisions the owner still has to confirm.</p>
+      </div>
+
+      <div class="grid priv__grid">
+        <header class="priv__head">
+          <h1 class="t-display priv__title" id="priv-title">Privacy notice</h1>
+          <p class="t-lede priv__lede">What happens to the details you send us through this website, in plain language. It is written with South Africa’s Protection of Personal Information Act (POPIA) in mind.</p>
+          <p class="priv__meta t-num">Draft of {draftDate}</p>
+        </header>
+
+        <nav class="priv__toc" aria-labelledby="toc-title">
+          <h2 class="t-label t-label--muted priv__toc-title" id="toc-title">Contents</h2>
+          <ol>
+            {contents.map(([id, label], i) => (
+              <li><a href={`#${id}`}><span class="priv__toc-no t-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{label}</span></a></li>
+            ))}
+          </ol>
+        </nav>
+
+        <article class="priv__body">
+          <section id="who" aria-labelledby="who-h">
+            <h2 id="who-h">1. Who we are</h2>
+            <p>{business.name} is a gym at {addressOneLine}. In this notice “we” and “us” mean {business.name}, the responsible party for the personal information described here.</p>
+            <p>Registered business name and registration number: <mark class="tbc">TBC</mark>.</p>
+            <p>This notice covers this website and the enquiry form on it. Information you give us when you join as a member (for example on a membership form at the club) is covered by our membership terms: <mark class="tbc">TBC</mark> whether this notice will also cover member records.</p>
+          </section>
+
+          <section id="officer" aria-labelledby="officer-h">
+            <h2 id="officer-h">2. Information Officer</h2>
+            <p>Name: <mark class="tbc">TBC</mark><br />Contact details: <mark class="tbc">TBC</mark></p>
+            <p>Until the Information Officer is confirmed, please send privacy requests to <a class="link" href={mailHref('Privacy request')} data-track="email">{email}</a>.</p>
+          </section>
+
+          <section id="collect" aria-labelledby="collect-h">
+            <h2 id="collect-h">3. What we collect</h2>
+            <p>When you send an enquiry through the form on this website we receive:</p>
+            <ul>
+              <li>your name;</li>
+              <li>how you would like us to reply (phone call or email);</li>
+              <li>your email address or phone number, whichever you give us;</li>
+              <li>your message, if you write one (it is optional);</li>
+              <li>that you ticked the box agreeing that we may use these details to reply;</li>
+              <li>the page of the website you sent the form from.</li>
+            </ul>
+            <p>We do not ask for your ID number, date of birth, address or any health information. Please do not put health or medical details in your message; if they matter, tell us in person.</p>
+            <p>Like every website, our hosting provider receives technical information when you visit, such as your IP address and browser type, so that it can deliver the page and protect it from attacks. We do not use this to identify you.</p>
+            <p>If you email or phone us directly instead of using the form, we receive whatever you choose to tell us.</p>
+          </section>
+
+          <section id="why" aria-labelledby="why-h">
+            <h2 id="why-h">4. Why we use it</h2>
+            <p>We use your enquiry only to answer it: to reply to your question, arrange a visit, or tell you about membership, classes or other services you asked about.</p>
+            <p>We do not sell your information, and we do not add you to a mailing list from an enquiry. Whether we will ever send marketing messages, and how you would opt in: <mark class="tbc">TBC</mark>.</p>
+          </section>
+
+          <section id="basis" aria-labelledby="basis-h">
+            <h2 id="basis-h">5. Our lawful basis</h2>
+            <p>We process your enquiry because you asked us to and agreed to it when you ticked the box on the form, and because it is needed to take the steps you asked for before you become a member.</p>
+            <p>You may withdraw your agreement at any time (see “Your rights”). This does not affect anything we did before you withdrew it.</p>
+          </section>
+
+          <section id="helpers" aria-labelledby="helpers-h">
+            <h2 id="helpers-h">6. Who helps us process it</h2>
+            <p>A small number of service providers (“operators” in POPIA’s terms) handle your information for us. They may only use it to provide their service to us.</p>
+            <ul>
+              <li><strong>Cloudflare</strong> hosts this website and runs the code that receives the enquiry form.</li>
+              <li><strong>An email delivery service</strong> passes your enquiry to our inbox as an email. Which provider we use is part of the site’s configuration; provider name: <mark class="tbc">TBC</mark>.</li>
+              <li><strong>Our email provider</strong> keeps the email in our business inbox, where we read and answer it.</li>
+            </ul>
+            <p>The website itself does not keep a database of enquiries: the form is checked and passed on as an email, and nothing else is stored on our side of the website.</p>
+            <p>Some of these providers may process information on servers outside South Africa. POPIA allows this only where the information stays protected to a comparable standard. Which safeguards apply to each provider: <mark class="tbc">TBC</mark>.</p>
+          </section>
+
+          <section id="spam" aria-labelledby="spam-h">
+            <h2 id="spam-h">7. Spam protection</h2>
+            {turnstileOn
+              ? <p>The enquiry form uses <strong>Cloudflare Turnstile</strong> to check that a person, not a bot, is sending it. Turnstile looks at signals from your browser and may briefly show a check box. It does not ask for your personal details, and we do not receive anything from it except a pass or fail.</p>
+              : <p>The enquiry form may use <strong>Cloudflare Turnstile</strong> to check that a person, not a bot, is sending it. When it is switched on, Turnstile looks at signals from your browser and may briefly show a check box. It does not ask for your personal details, and we receive only a pass or fail.</p>}
+            <p>The form also contains a hidden field that people never see. If it is filled in, the form is treated as spam and nothing is sent.</p>
+            <p>More about how Cloudflare handles data: <a class="link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare’s privacy policy<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+          </section>
+
+          <section id="analytics" aria-labelledby="analytics-h">
+            <h2 id="analytics-h">8. Analytics and cookies</h2>
+            {analyticsOn
+              ? <p>We use <strong>Cloudflare Web Analytics</strong> to count page visits and measure how quickly pages load. It does not use cookies and it does not build a profile of you.</p>
+              : <p>This website does not currently use any analytics service. If we switch on <strong>Cloudflare Web Analytics</strong> to count page visits, it does not use cookies and does not build a profile of you; this notice will say so.</p>}
+            <p>The website can count a few actions, such as tapping the phone number or sending the form. When it does, a count contains only the type of action and the page: never your name, number, email address or message. Whether we switch this on: <mark class="tbc">TBC</mark>.</p>
+            <p>The website itself sets no cookies. There are no advertising trackers, no social-media pixels and no third-party ad networks on this site.</p>
+          </section>
+
+          <section id="third" aria-labelledby="third-h">
+            <h2 id="third-h">9. Links, maps and Instagram</h2>
+            <p>The map and the Instagram reels on our <a class="link" href="/contact">contact page</a> load only when you click “Load map” or “Play here”. Until then nothing is requested from Google or Instagram. Once you load them, Google or Instagram (Meta) receive your IP address and may set their own cookies, under their own privacy policies.</p>
+            <p>Links to Facebook, Instagram, Google Maps and other websites take you to services we do not control. Please read their privacy policies.</p>
+          </section>
+
+          <section id="keep" aria-labelledby="keep-h">
+            <h2 id="keep-h">10. How long we keep it</h2>
+            <p>We keep enquiry emails for <mark class="tbc">TBC (period)</mark> after our last contact with you, and then delete them, unless you become a member, in which case your information is handled under our membership terms.</p>
+            <p>Our hosting and email providers may keep short-lived technical logs under their own retention rules. Their retention periods: <mark class="tbc">TBC</mark>.</p>
+          </section>
+
+          <section id="security" aria-labelledby="security-h">
+            <h2 id="security-h">11. Security</h2>
+            <p>This website is served only over an encrypted connection (HTTPS). The keys that connect the form to our email service are kept on the server, never in the page. The form’s server code does not write your details to its logs.</p>
+            <p>Who at the club has access to the enquiries inbox, and how it is protected: <mark class="tbc">TBC</mark>.</p>
+          </section>
+
+          <section id="rights" aria-labelledby="rights-h">
+            <h2 id="rights-h">12. Your rights</h2>
+            <p>Under POPIA you may ask us:</p>
+            <ul>
+              <li><strong>Access:</strong> whether we hold personal information about you, and for a copy of it;</li>
+              <li><strong>Correction:</strong> to correct information that is wrong, out of date or incomplete;</li>
+              <li><strong>Deletion:</strong> to delete information we no longer have a right to keep;</li>
+              <li><strong>Objection:</strong> to stop using your information, and you may withdraw your agreement at any time.</li>
+            </ul>
+            <p>Send your request to the contact details in section 16. We may need to confirm who you are before we act on it. How quickly we will respond: <mark class="tbc">TBC</mark>.</p>
+          </section>
+
+          <section id="complaints" aria-labelledby="complaints-h">
+            <h2 id="complaints-h">13. Complaints</h2>
+            <p>If you are unhappy with how we have handled your information, please tell us first so that we can put it right. You also have the right to complain to the Information Regulator (South Africa): <a class="link" href="https://inforegulator.org.za" target="_blank" rel="noopener">inforegulator.org.za<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+          </section>
+
+          <section id="photos" aria-labelledby="photos-h">
+            <h2 id="photos-h">14. Photographs in the club</h2>
+            <p>We sometimes take photographs and short videos in the club, at classes and at events, for this website and our social media. We intend to ask before we publish a photograph in which you can be recognised, and to remove any photograph of you on request <mark class="tbc">TBC</mark>. If you appear in one of our photographs and would like it removed, please contact us.</p>
+            <p>Our full photography and consent policy, including for children at events: <mark class="tbc">TBC</mark>.</p>
+          </section>
+
+          <section id="changes" aria-labelledby="changes-h">
+            <h2 id="changes-h">15. Changes to this notice</h2>
+            <p>We will update this page when the way we handle information changes, and show the date of the latest version at the top.</p>
+          </section>
+
+          <section id="contact" aria-labelledby="contact-h">
+            <h2 id="contact-h">16. Contact us</h2>
+            <p>For any privacy question or request:</p>
+            <dl class="priv__contact">
+              <div><dt>Email</dt><dd><a class="link" href={mailHref('Privacy request')} data-track="email">{email}</a></dd></div>
+              <div><dt>Phone</dt><dd><a class="link t-num" href={telHref(phone)} data-track="call">{phone.display}</a></dd></div>
+              <div><dt>Post or in person</dt><dd>{addressOneLine}</dd></div>
+              <div><dt>Information Officer</dt><dd><mark class="tbc">TBC</mark></dd></div>
+            </dl>
+          </section>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .priv { padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)); }
+
+  .priv__draft {
+    display: grid; gap: 0.5rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); padding: 1.25rem 0 1.25rem 1.25rem;
+    border-left: 3px solid var(--color-forged-black); border-block: 1px solid var(--rule);
+  }
+  .priv__draft p { margin: 0; max-width: 46rem; font-size: 0.9375rem; }
+  .priv__draft .t-label { font-size: 0.8125rem; }
+
+  .tbc {
+    background: var(--color-forged-black); color: var(--color-limestone);
+    padding: 0.05em 0.4em; font-family: var(--font-display); font-weight: 680; font-stretch: 110%;
+    font-size: 0.78em; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  }
+
+  .priv__grid { row-gap: 2.5rem; align-items: start; }
+  .priv__title { font-size: clamp(2.75rem, 8vw, 6.5rem); }
+  .priv__lede { margin-top: 1.5rem; max-width: 36rem; }
+  .priv__meta { margin-top: 1rem; font-size: 0.875rem; color: var(--fg-muted); }
+
+  .priv__toc-title { margin: 0 0 0.75rem; }
+  .priv__toc ol { border-top: 1px solid var(--rule-strong); }
+  .priv__toc li { border-bottom: 1px solid var(--rule); }
+  .priv__toc a {
+    display: grid; grid-template-columns: 2rem 1fr; align-items: center; min-height: var(--tap);
+    padding: 0.35rem 0; font-size: 0.9375rem; font-weight: 600; color: var(--fg); text-decoration: none;
+  }
+  .priv__toc a:hover span:last-child { text-decoration: underline; text-decoration-color: var(--accent-text); text-underline-offset: 0.22em; }
+  .priv__toc-no { font-family: var(--font-display); font-weight: 650; font-stretch: 112%; font-size: 0.6875rem; letter-spacing: 0.12em; color: var(--accent-text); }
+
+  .priv__body { max-width: 40rem; font-size: var(--type-body); line-height: 1.7; }
+  .priv__body section { padding-top: 2.5rem; margin-top: 2.5rem; border-top: 1px solid var(--rule); scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+  .priv__body section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .priv__body h2 {
+    margin: 0 0 1rem; font-family: var(--font-display); text-transform: uppercase; font-weight: 720; font-stretch: 82%;
+    font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.05; letter-spacing: -0.005em;
+  }
+  .priv__body p { margin: 0 0 1rem; }
+  .priv__body ul { margin: 0 0 1rem; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  .priv__body li { padding: 0.6rem 0 0.6rem 1.25rem; border-bottom: 1px solid var(--rule); position: relative; }
+  .priv__body li::before { content: ""; position: absolute; left: 0; top: 1.3em; width: 6px; height: 1px; background: var(--fg); }
+  .priv__contact { margin: 0; border-top: 1px solid var(--rule-strong); }
+  .priv__contact div { display: grid; gap: 0.25rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  .priv__contact dt { font-family: var(--font-display); font-weight: 640; font-stretch: 118%; font-size: var(--type-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
+  .priv__contact dd { margin: 0; overflow-wrap: anywhere; }
+  .priv__body a.link { overflow-wrap: anywhere; }
+
+  @media (min-width: 768px) {
+    .priv__contact div { grid-template-columns: 12rem 1fr; align-items: baseline; }
+  }
+  @media (min-width: 1024px) {
+    .priv__head { grid-column: 1 / 9; }
+    .priv__toc { grid-column: 1 / 4; grid-row: 2; position: sticky; top: calc(var(--header-h) + 2rem); }
+    .priv__body { grid-column: 5 / 12; grid-row: 2; }
+  }
+</style>

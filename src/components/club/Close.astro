@@ -1,0 +1,80 @@
+---
+/**
+ * /the-club · 08 Close — Forged Black. Type only (the homepage closes on a photograph; this page
+ * closes on a title block): the approved line, two CTAs, and the visit details as a ruled strip.
+ */
+import Datum from '../Datum.astro';
+import { addressShort, directionsUrl } from '../../data/business';
+import { openingHours } from '../../data/hours';
+import { phone, telHref } from '../../data/contact';
+import { enquireHref } from '../../data/navigation';
+import { monthlyIncludes } from '../../data/membership';
+import { TOTAL } from './chapters';
+---
+<section class="section ground--black close grain" aria-labelledby="close-title">
+  <div class="wrap">
+    <Datum n={8} label="Make it yours" total={TOTAL} />
+    <div class="grid close__grid">
+      <h2 class="close__title" id="close-title">
+        <span class="t-display close__line">The art of strength.</span>
+        <span class="t-serif close__serif">The beauty of balance.</span>
+      </h2>
+      <div class="close__act">
+        <p class="t-lede t-muted close__lede">{monthlyIncludes} See the rates, or tell us how to reach you.</p>
+        <div class="close__btns">
+          <a class="btn btn--primary btn--lg" href="/membership"><span>Discover Membership</span><span class="arrow" aria-hidden="true"></span></a>
+          <a class="btn btn--secondary btn--lg" href={enquireHref} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+
+    <dl class="visit t-num">
+      <div>
+        <dt class="t-label">Address</dt>
+        <dd><a class="link" href={directionsUrl} target="_blank" rel="noopener" data-track="directions">{addressShort[0]}, {addressShort[1]}<span class="sr-only"> (directions, opens in a new tab)</span></a></dd>
+      </div>
+      {openingHours.map((p) => (
+        <div>
+          <dt class="t-label">{p.label}</dt>
+          <dd>{p.opens ? `${p.opens}–${p.closes}` : 'Closed'}</dd>
+        </div>
+      ))}
+      <div>
+        <dt class="t-label">Call</dt>
+        <dd><a class="link" href={telHref(phone)} data-track="call">{phone.display}</a></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .close__title { display: flex; flex-direction: column; gap: 0.2em; }
+  .close__line { font-size: clamp(2.75rem, 11vw, 8.5rem); }
+  .close__serif { font-size: clamp(2.25rem, 8vw, 6.5rem); line-height: 1; }
+  .close__act { margin-top: 2.5rem; }
+  .close__lede { max-width: 30rem; margin-bottom: 2rem; }
+  .close__btns { display: flex; flex-direction: column; gap: 0.75rem; }
+  .close__btns .btn { justify-content: space-between; }
+
+  .visit { margin-top: clamp(4rem, 8vw, 7rem); border-top: 1px solid var(--rule-strong); display: grid; grid-template-columns: 1fr 1fr; }
+  .visit div { padding: 1.1rem 0.75rem 1.1rem 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .visit div:first-child { grid-column: 1 / -1; }
+  .visit dt { color: var(--fg-muted); margin-bottom: 0.35rem; font-size: 0.6875rem; }
+  .visit dd { font-weight: 600; font-size: 0.9375rem; }
+  .visit a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
+
+  @media (min-width: 560px) {
+    .close__btns { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (min-width: 768px) {
+    .visit { grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr; }
+    .visit div:first-child { grid-column: auto; }
+    .visit div + div { padding-left: 1.25rem; border-left: 1px solid var(--rule); }
+  }
+  @media (min-width: 1024px) {
+    .close__grid { align-items: end; }
+    .close__title { grid-column: 1 / 9; }
+    .close__act { grid-column: 9 / 13; margin-top: 0; }
+    .close__btns { flex-direction: column; }
+  }
+</style>

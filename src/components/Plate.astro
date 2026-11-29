@@ -1,0 +1,174 @@
+---
+/**
+ * Plate — any photograph (design-direction §3.2–3.3).
+ * Art-directed <picture>: AVIF + WebP, responsive widths that never exceed the master's native
+ * width, optional separate mobile image/crop/focal point, caption "PL. NN — …",
+ * optional beam-end brackets (+ one amber lamp). Lazy by default; `priority` for the LCP image.
+ *
+ * Rendered size is capped so the photo is never shown larger than its native pixels at 1x
+ * (`capNative`, default true). Turn it off only for large atmospheric images.
+ *
+ * <Plate photo={photos.saunaEmpty} ratio="4/5" n={5} caption="Far-infrared sauna"
+ *        sizes="(min-width:1024px) 40vw, 100vw" frame lamp />
+ */
+import { getImage } from 'astro:assets';
+import type { Photo } from '../data/photos';
+import { pad2 } from '../lib/format';
+
+export interface Props {
+  photo: Photo;
+  /** Different photograph below 768px (art direction). */
+  mobile?: Photo;
+  /** CSS aspect ratio of the crop, e.g. "4/5", "3/2", "1/1", "16/9". Default: native. */
+  ratio?: string;
+  /** Crop below 768px. Default: `ratio`. */
+  mobileRatio?: string;
+  /** object-position override, e.g. "60% 40%". Default: photo.focal. */
+  focal?: string;
+  mobileFocal?: string;
+  /** The `sizes` attribute — describe the real layout width. */
+  sizes?: string;
+  /** Plate number for the caption ("PL. 05"). */
+  n?: number;
+  caption?: string;
+  /** Visually hide the caption (still available to assistive tech via figcaption). */
+  captionHidden?: boolean;
+  /** Beam-end brackets. Max 3–4 framed plates per page. */
+  frame?: boolean;
+  /** Amber lamp on the top rule. ONE per page, on the most important plate. */
+  lamp?: boolean;
+  /** Eager + fetchpriority=high. Use for the LCP image only. */
+  priority?: boolean;
+  /** Mask reveal on scroll (CSS only). */
+  reveal?: boolean;
+  /** Understated hover zoom (desktop). */
+  zoom?: boolean;
+  capNative?: boolean;
+  alt?: string;
+  /** Mark decorative (alt=""), e.g. a duplicate of an image already described. */
+  decorative?: boolean;
+  quality?: number;
+  class?: string;
+}
+
+const {
+  photo, mobile, ratio, mobileRatio, focal, mobileFocal,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  n, caption, captionHidden = false, frame = false, lamp = false, priority = false,
+  reveal = false, zoom = false, capNative = true, alt, decorative = false, quality = 72,
+  class: cls,
+} = Astro.props;
+
+const STEPS = [320, 480, 640, 800, 960, 1080, 1280, 1440, 1600, 1920, 2240, 2560];
+const widthsFor = (w: number) => [...STEPS.filter((s) => s < w - 40), w];
+
+const parseRatio = (r: string | undefined, fallback: number) => {
+  if (!r) return fallback;
+  const [a, b] = r.split('/').map((x) => parseFloat(x));
+  return a && b ? a / b : fallback;
+};
+
+async function sources(p: Photo) {
+  const w = p.src.width;
+  const widths = widthsFor(w);
+  const [avif, webp] = await Promise.all([
+    getImage({ src: p.src, widths, format: 'avif', quality: quality - 14 }),
+    getImage({ src: p.src, widths, format: 'webp', quality }),
+  ]);
+  return { avif: avif.srcSet.attribute, webp: webp.srcSet.attribute };
+}
+
+const main = await sources(photo);
+const mob = mobile ? await sources(mobile) : null;
+const fallback = await getImage({ src: photo.src, width: Math.min(photo.src.width, 1080), format: 'webp', quality });
+
+const nativeAR = photo.src.width / photo.src.height;
+const ar = parseRatio(ratio, nativeAR);
+const mPhoto = mobile ?? photo;
+const mNativeAR = mPhoto.src.width / mPhoto.src.height;
+const arM = parseRatio(mobileRatio ?? (mobile ? undefined : ratio), mNativeAR);
+// widest CSS width at which the crop still has ≥1 source pixel per CSS pixel
+const cap = Math.floor(Math.min(photo.src.width, photo.src.height * ar));
+const capM = Math.floor(Math.min(mPhoto.src.width, mPhoto.src.height * arM));
+
+const style = [
+  `--ratio:${ar}`,
+  `--ratio-m:${arM}`,
+  `--focal:${focal ?? photo.focal}`,
+  `--focal-m:${mobileFocal ?? (mobile ? mobile.focal : focal ?? photo.focal)}`,
+  capNative ? `--cap:${cap}px` : '',
+  capNative ? `--cap-m:${capM}px` : '',
+].filter(Boolean).join(';');
+
+const altText = decorative ? '' : alt ?? photo.alt;
+const hasCaption = Boolean(caption || n);
+const Tag = hasCaption ? 'figure' : 'div';
+---
+<Tag
+  class:list={['plate', { 'plate--frame': frame, 'plate--lamp': lamp, 'plate--capped': capNative, 'zoom-on-hover': zoom }, cls]}
+  style={style}
+>
+  <div class="plate__media">
+    <picture data-reveal={reveal ? 'mask' : undefined}>
+      {mob && <source media="(max-width: 767.98px)" type="image/avif" srcset={mob.avif} sizes="100vw" />}
+      {mob && <source media="(max-width: 767.98px)" type="image/webp" srcset={mob.webp} sizes="100vw" />}
+      <source type="image/avif" srcset={main.avif} sizes={sizes} />
+      <source type="image/webp" srcset={main.webp} sizes={sizes} />
+      <img
+        src={fallback.src}
+        width={fallback.attributes.width}
+        height={fallback.attributes.height}
+        alt={altText}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        fetchpriority={priority ? 'high' : undefined}
+      />
+    </picture>
+    {frame && <span class="plate__beam plate__beam--tl" aria-hidden="true"></span>}
+    {frame && <span class="plate__beam plate__beam--br" aria-hidden="true"></span>}
+    {lamp && <span class="plate__lamp" aria-hidden="true"></span>}
+  </div>
+  {hasCaption && (
+    <figcaption class:list={['caption', 'plate__caption', { 'sr-only': captionHidden }]}>
+      {n !== undefined && <span class="caption__no">PL. {pad2(n)}</span>}
+      {caption && <span>{caption}</span>}
+    </figcaption>
+  )}
+</Tag>
+
+<style>
+  .plate { position: relative; width: 100%; }
+  .plate--capped { max-width: var(--cap-m); }
+  .plate__media { position: relative; aspect-ratio: var(--ratio-m); background: rgb(56 65 71 / 0.35); }
+  .plate__media picture, .plate__media img { width: 100%; height: 100%; }
+  .plate__media img { object-fit: cover; object-position: var(--focal-m); }
+  @media (min-width: 768px) {
+    .plate--capped { max-width: var(--cap); }
+    .plate__media { aspect-ratio: var(--ratio); }
+    .plate__media img { object-position: var(--focal); }
+  }
+  .plate__caption { border-top: 0; }
+
+  /* Beam ends: two opposing oak corner brackets, offset outside the photograph */
+  .plate__beam { position: absolute; width: 22px; height: 22px; border: 0 solid var(--color-smoked-oak); pointer-events: none; z-index: 2; }
+  .plate__beam--tl { top: -10px; left: -10px; border-top-width: 2px; border-left-width: 2px; }
+  .plate__beam--br { bottom: -10px; right: -10px; border-bottom-width: 2px; border-right-width: 2px; }
+  :global(.ground--umber) .plate__beam { border-color: var(--color-ember); }
+  @media (max-width: 767.98px) {
+    .plate__beam { width: 16px; height: 16px; }
+    .plate__beam--tl { top: -7px; left: -7px; }
+    .plate__beam--br { bottom: -7px; right: -7px; }
+  }
+
+  /* The lamp: a short oak rule on the top edge with one ember light */
+  .plate__lamp {
+    position: absolute; z-index: 2; top: -10px; left: 22%; right: 22%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(209 165 121 / 0.7) 20%, rgb(209 165 121 / 0.7) 80%, transparent);
+  }
+  .plate__lamp::after {
+    content: ""; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
+    background: var(--color-ember);
+    box-shadow: 0 0 10px 2px rgb(240 165 91 / 0.7), 0 0 40px 10px rgb(240 165 91 / 0.22);
+  }
+  @media (max-width: 767.98px) { .plate__lamp { top: -7px; } }
+</style>

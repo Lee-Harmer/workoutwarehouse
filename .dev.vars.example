@@ -1,0 +1,38 @@
+# Copy to .dev.vars for `astro dev` / `wrangler dev` (never commit .dev.vars).
+# In production set these as Worker variables / secrets:
+#   npx wrangler secret put TURNSTILE_SECRET_KEY --config dist/server/wrangler.json
+# Full reference: docs/deploy.md, "Enquiry endpoint".
+
+# --- Delivery provider: resend | webhook | cloudflare -------------------------------------------
+ENQUIRY_PROVIDER=webhook
+# Recipient(s), comma-separated. Defaults to the public address hmtraining@outlook.com if empty.
+ENQUIRY_TO=hmtraining@outlook.com
+# Sender address on a domain verified with the provider (resend / cloudflare only).
+ENQUIRY_FROM=
+# Display name for the sender (optional).
+ENQUIRY_FROM_NAME=Workout Warehouse website
+
+# resend: API key (SECRET)
+RESEND_API_KEY=
+
+# webhook: URL that receives a JSON POST; optional bearer token (SECRET) sent as Authorization header
+ENQUIRY_WEBHOOK_URL=http://127.0.0.1:4345/hook
+ENQUIRY_WEBHOOK_SECRET=
+
+# cloudflare: no variable here: add the `send_email` binding named ENQUIRY_EMAIL in wrangler.jsonc.
+
+# --- Turnstile -----------------------------------------------------------------------------------
+# Secret key (SECRET). Cloudflare test secrets: always passes 1x0000000000000000000000000000000AA,
+# always fails 2x0000000000000000000000000000000AA. Pair with PUBLIC_TURNSTILE_SITE_KEY in .env
+# (test site keys: 1x00000000000000000000AA pass, 2x00000000000000000000AB fail).
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Hostnames Turnstile must report, comma-separated. Leave EMPTY with test keys (they report
+# "example.com"). In production set the real domain(s); never include localhost there.
+TURNSTILE_HOSTNAMES=
+# Only for local testing without Turnstile: "true" lets the endpoint run with no secret.
+# If neither TURNSTILE_SECRET_KEY nor this is set, the endpoint answers 503 not_configured.
+ENQUIRY_ALLOW_NO_TURNSTILE=
+
+# --- Origins -------------------------------------------------------------------------------------
+# Extra origins allowed to POST (comma-separated). The request's own origin is always allowed.
+ENQUIRY_ALLOWED_ORIGINS=

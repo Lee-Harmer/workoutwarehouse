@@ -1,0 +1,30 @@
+// Cloudflare Workers config (Astro's adapter merges this into dist/server/wrangler.json at build).
+// Deploy: npm run build && npx wrangler deploy --config dist/server/wrangler.json (docs/deploy.md).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "workout-warehouse-flagship",
+  "compatibility_date": "2026-11-23",
+  "assets": {
+    // Pages are built as /<route>/index.html (build.format "directory") but canonical URLs have no
+    // trailing slash (trailingSlash "never"). drop-trailing-slash serves /contact with 200 and
+    // 307-redirects /contact/ -> /contact, so the served URL always matches the canonical.
+    "html_handling": "drop-trailing-slash",
+    // Static assets use auto-trailing-slash HTML handling, which would 307 "/x.html" -> "/x".
+    // Google Search Console needs a 200 at the exact verification-file URL, so that one path is
+    // answered by the Worker (src/pages/google40f3fc545949a2c8.html.ts) before the asset layer.
+    // Old *.html URLs are 301-redirected by public/_redirects (evaluated before HTML handling).
+    "run_worker_first": ["/google40f3fc545949a2c8.html"]
+  },
+  "observability": { "enabled": true }
+
+  // Non-secret enquiry settings may live here instead of the dashboard, e.g.:
+  // "vars": { "ENQUIRY_PROVIDER": "resend", "ENQUIRY_TO": "hmtraining@outlook.com", "ENQUIRY_FROM": "enquiries@<verified-domain>", "TURNSTILE_HOSTNAMES": "<production-domain>" },
+  // Secrets (RESEND_API_KEY, ENQUIRY_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY): `wrangler secret put`, never here.
+
+  // Option: Cloudflare Email Sending (ENQUIRY_PROVIDER=cloudflare). Requires the sender domain to be
+  // onboarded (`npx wrangler email sending enable <domain>`):
+  // "send_email": [{ "name": "ENQUIRY_EMAIL", "allowed_destination_addresses": ["hmtraining@outlook.com"] }],
+
+  // Option: per-IP rate limit for /api/enquiry (Workers Rate Limiting binding):
+  // "ratelimits": [{ "name": "ENQUIRY_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+}

@@ -1,0 +1,78 @@
+---
+/**
+ * /the-club · 02 Story — Limestone. Opens on a large lede, not a display headline. Only what is
+ * true today: what is under one roof on Bell Street, and the original site's own lines.
+ * The owner's story (founder, year, building) is unknown: `clubStory.ownerStory` is a flagged
+ * placeholder and renders as a quiet editorial note until the owner supplies it (P-13).
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { business } from '../../data/business';
+import { offerHeading, clubStory } from '../../data/amenities';
+import { TOTAL } from './chapters';
+
+const { street, town } = business.address;
+const owner = clubStory.ownerStory;
+---
+<section class="section ground--limestone story" id="story" aria-labelledby="story-title">
+  <div class="wrap">
+    <Datum n={2} label="The story" total={TOTAL} />
+    <div class="grid story__grid">
+      <div class="story__plate">
+        <Plate photo={photos.rowMural} ratio="4/5" n={2} caption="Main floor, under the lion mural" sizes="(min-width: 1024px) 34vw, (min-width: 768px) 45vw, 100vw" frame reveal />
+      </div>
+
+      <div class="story__text">
+        <h2 class="t-h2 story__title" id="story-title">{offerHeading.heading}.</h2>
+        <p class="story__lede" data-reveal>Three ways to train, two ways to recover, and a good reason to stay for coffee afterwards.</p>
+        <div class="story__body t-body">
+          <p>{business.name} is a gym at {street}, {town}: a commercial gym floor, two private studios and a covered outdoor training area, with a Recovery Zone, a coffee shop, FitChef meals in store and a car wash on the same site.</p>
+          <p>Red brick and charcoal block, a steel mezzanine, rubber underfoot and a lion mural over the main floor. It is a working building, and it looks like one.</p>
+        </div>
+
+        <figure class="story__quote">
+          <blockquote><p class="t-serif t-serif--md">{business.heroLead}</p></blockquote>
+          <figcaption class="t-label t-label--muted">In our own words</figcaption>
+        </figure>
+
+        {owner.text ? (
+          <aside class="story__owner" aria-labelledby="owner-title">
+            <h3 class="t-label t-label--oak" id="owner-title">From the owner</h3>
+            <p>{owner.text}</p>
+          </aside>
+        ) : (
+          <aside class="story__owner story__owner--pending" aria-labelledby="owner-title">
+            <h3 class="t-label t-label--oak" id="owner-title">From the owner</h3>
+            <p class="t-small">{owner.pendingNote}</p>
+          </aside>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story__plate { margin-bottom: 3rem; }
+  .story__title { margin-bottom: 1.75rem; }
+  .story__lede {
+    font-family: var(--font-body); font-weight: 500; letter-spacing: -0.01em;
+    font-size: clamp(1.5rem, 2.6vw, 2.375rem); line-height: 1.25; margin-bottom: 2rem; max-width: 24ch;
+  }
+  .story__body { max-width: 36rem; }
+  .story__quote { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule-strong); max-width: 34rem; }
+  .story__quote blockquote p { margin-bottom: 0.9rem; }
+  .story__also { margin-top: 2rem; max-width: 34rem; font-size: 0.9375rem; }
+  .story__owner { margin-top: 3rem; padding: 1.25rem 0 0 1.25rem; border-left: 1px solid var(--color-oak-ink); max-width: 30rem; }
+  .story__owner h3 { margin-bottom: 0.5rem; }
+  .story__owner--pending p { color: var(--fg-muted); margin: 0; font-style: italic; }
+
+  @media (min-width: 768px) {
+    .story__plate { grid-column: 1 / 5; margin: 0; }
+    .story__text { grid-column: 5 / -1; padding-left: 1rem; }
+  }
+  @media (min-width: 1024px) {
+    .story__plate { grid-column: 1 / 6; }
+    .story__text { grid-column: 7 / 13; padding-left: 0; padding-top: 1rem; }
+  }
+</style>

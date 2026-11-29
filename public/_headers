@@ -1,0 +1,16 @@
+# Security headers for every static response (prerendered pages and assets).
+# Worker responses (/api/enquiry, the verification file) set their own headers in code.
+# CSP: 'unsafe-inline' for scripts is required because Astro inlines small page scripts and the
+# layout has an inline bootstrap; hashes are not maintainable by hand (see docs/deploy.md, "CSP gap").
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com https://www.google.com https://www.instagram.com; form-action 'self' mailto:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+
+# Hero film: file names are not content-hashed (re-cut in place by `npm run film`), so cache for a week rather than forever.
+/video/*
+  Cache-Control: public, max-age=604800

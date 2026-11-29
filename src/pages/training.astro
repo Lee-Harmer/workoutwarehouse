@@ -1,0 +1,750 @@
+---
+/**
+ * /training — "the working drawings": the most structural, gridded page of the site.
+ * Sheets: 01 index · 02 floor · 03 studios · 04 outdoor · 05 classes · 06 timetable
+ *         · 07 personal training + coming soon · 08 events · 09 footer.
+ * Plates: PL.00 opening · 01–02 floor · 03–04 studios · 05 outdoor (full-bleed) · 06–08 classes
+ *         · 09–10 events. Framed: PL.00 (+ lamp), PL.01, PL.03 = 3.
+ * Every fact is imported from src/data. Flyers are not shown as images (stock models, third-party
+ * crest — images.md A4); their information is set in HTML here.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Datum from '../components/Datum.astro';
+import Plate from '../components/Plate.astro';
+import Timetable from '../components/training/Timetable.astro';
+import { photos } from '../data/photos';
+import { trainingArea, groupClassesBlurb, observedFeatures } from '../data/training';
+import { classTypes, timetable, sessionsFor, timetableNote, classesIncluded, comingSoon, timetableDays, type ClassType } from '../data/classes';
+import { monthlyIncludes } from '../data/membership';
+import { openingHours } from '../data/hours';
+import { eventsCopy, upcomingEvents, pastEvents, eventById } from '../data/events';
+import { community } from '../data/amenities';
+import { phone, telHref } from '../data/contact';
+import { social } from '../data/socials';
+import { addressShort } from '../data/business';
+import { enquireHref } from '../data/navigation';
+import { formatRand } from '../lib/format';
+
+const TOTAL = 9;
+const floor = trainingArea('gym-floor');
+const studios = trainingArea('studios');
+const outdoor = trainingArea('outdoor');
+const instagram = social('instagram');
+const one80 = eventById('one-80-howick');
+
+/* "Tue, Thu · 16:00 & 16:30" — grouped by identical time lists */
+const dayLabel = (d: string) => timetableDays.find((x) => x.day === d)?.long ?? d;
+function whenLines(ids: ClassType['id'][]) {
+  const lines: { name?: string; days: string[]; times: string }[] = [];
+  for (const id of ids) {
+    const s = sessionsFor(id);
+    const byDay = new Map<string, string[]>();
+    s.forEach((x) => byDay.set(x.day, [...(byDay.get(x.day) ?? []), x.end ? `${x.start}–${x.end}` : x.start]));
+    const groups = new Map<string, string[]>();
+    byDay.forEach((times, day) => {
+      const key = times.join(' & ');
+      groups.set(key, [...(groups.get(key) ?? []), dayLabel(day)]);
+    });
+    groups.forEach((days, times) => lines.push({ name: ids.length > 1 ? classTypes.find((c) => c.id === id)!.name : undefined, days, times }));
+  }
+  return lines;
+}
+const joinDays = (d: string[]) => (d.length > 1 ? `${d.slice(0, -1).join(', ')} & ${d[d.length - 1]}` : d[0]);
+const spaceLabel: Record<string, string> = { studio: 'Private studio', outdoor: 'Outdoor area', floor: 'Gym floor' };
+
+/* Original spotlight order and grouping (Zumba & Zumba Step share one spotlight). */
+const spotlights: { key: string; name: string; ids: ClassType['id'][]; photo?: keyof typeof photos; caption?: string }[] = [
+  { key: 'pilates', name: 'Pilates', ids: ['pilates'], photo: 'pilatesLunge', caption: 'Pilates, studio' },
+  { key: 'zumba', name: 'Zumba & Zumba Step', ids: ['zumba', 'zumba-step'], photo: 'stepPunch', caption: 'Zumba Step, studio' },
+  { key: 'bootcamp', name: 'Bootcamp', ids: ['bootcamp'], photo: 'bootcampDeadlift', caption: 'Bootcamp, on the turf' },
+  { key: 'cardio-abs', name: 'Cardio & Abs', ids: ['cardio-abs'] },
+  { key: 'boxing', name: 'Boxing', ids: ['boxing'] },
+];
+const studioClasses = classTypes.filter((c) => c.space === 'studio').map((c) => c.name);
+const outdoorSessions = whenLines(['bootcamp']);
+
+const index = [
+  { href: '#floor', n: 2, label: 'The floor' },
+  { href: '#studios', n: 3, label: 'Studios' },
+  { href: '#outdoor', n: 4, label: 'Outdoors' },
+  { href: '#classes', n: 5, label: 'Classes' },
+  { href: '#timetable', n: 6, label: 'Timetable' },
+  { href: '#personal-training', n: 7, label: 'Personal training' },
+  { href: '#coming-soon', n: 7, label: 'Coming soon' },
+  { href: '#events', n: 8, label: 'Events' },
+];
+
+const title = 'Training — The Workout Warehouse';
+const description =
+  'The gym floor, two private studios, the outdoor area and the full weekly class timetable at The Workout Warehouse, 29 Bell Street, Howick. Events and challenges too.';
+---
+<BaseLayout {title} {description} path="/training" headerOverlay sheets={TOTAL} footerCta={false} ogImage={photos.plateRacks.src} ogImageAlt={photos.plateRacks.alt}>
+
+  <!-- 01 · The sheet index -->
+  <section class="section ground--black open" aria-labelledby="training-title">
+    <div class="wrap">
+      <Datum n={1} label="Training" total={TOTAL} />
+      <div class="grid open__grid">
+        <p class="t-label t-label--oak open__kicker">What's on · Floor, studios, outdoors, classes</p>
+        <h1 class="t-hero open__title line-reveal" id="training-title">
+          <span><span>Move with</span></span>
+          <span><span>intention.</span></span>
+        </h1>
+        <dl class="open__block t-num" aria-label="Title block">
+          <div><dt class="t-label">Address</dt><dd>{addressShort.join(', ')}</dd></div>
+          <div><dt class="t-label">Open</dt><dd>{openingHours.filter((p) => p.opens).map((p) => `${p.label} ${p.opens}–${p.closes}`).join(' · ')}</dd></div>
+          <div><dt class="t-label">Classes</dt><dd>{timetable.length} sessions a week, {classTypes.length} formats</dd></div>
+        </dl>
+        <div class="open__intro fade-in">
+          <p class="t-lede">{monthlyIncludes}</p>
+          <p class="t-muted">The floor, the two studios and the covered yard, with group classes through the week. This sheet holds the whole timetable.</p>
+        </div>
+        <nav class="open__index" aria-label="On this page">
+          <p class="t-label t-label--muted open__indexlabel">Drawing register</p>
+          <ol>
+            {index.map((i) => (
+              <li><a href={i.href}><span class="open__no t-num">{String(i.n).padStart(2, '0')}</span><span>{i.label}</span></a></li>
+            ))}
+          </ol>
+        </nav>
+        <div class="open__plate">
+          <Plate photo={photos.plateRacks} ratio="3/2" mobileRatio="4/3" n={0} caption="The floor, plates racked" sizes="(min-width: 1024px) 58vw, 100vw" frame lamp priority />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · The floor -->
+  <section class="section ground--black floor" id="floor" aria-labelledby="floor-title">
+    <span id="gym-floor" class="anchor-alias" aria-hidden="true"></span>
+    <div class="wrap">
+      <Datum n={2} label="The floor" total={TOTAL} />
+      <div class="grid floor__grid">
+        <div class="floor__main">
+          <Plate photo={photos.rowMural} ratio="4/5" n={1} caption="Dumbbell row, the lion mural" sizes="(min-width: 1024px) 34vw, 100vw" frame reveal zoom />
+        </div>
+        <div class="floor__text">
+          <h2 class="t-display floor__title" id="floor-title" data-reveal>The gym<br />floor.</h2>
+          <p class="t-lede">Free weights, racks, platforms and cable stations under exposed steel and red brick. Train heavy, train light, train at your own tempo.</p>
+          <blockquote class="quote">
+            <p>“{floor.description}”</p>
+            <footer class="t-label t-label--muted">Original listing · {floor.originalTitle}</footer>
+          </blockquote>
+        </div>
+        <div class="floor__schedule">
+          <h3 class="t-label t-label--oak">Schedule of the room</h3>
+          <ol class="schedule">
+            {observedFeatures.slice(0, 6).map((f, i) => (
+              <li><span class="schedule__no t-num">F.{String(i + 1).padStart(2, '0')}</span><span>{f.charAt(0).toUpperCase() + f.slice(1)}</span></li>
+            ))}
+          </ol>
+        </div>
+        <div class="floor__detail">
+          <Plate photo={photos.wallBalls} ratio="3/2" n={2} caption="Wall balls and sandbags, against the brick" sizes="(min-width: 1024px) 52vw, 100vw" reveal />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Studios -->
+  <section class="section ground--gunmetal studios" id="studios" aria-labelledby="studios-title">
+    <div class="wrap">
+      <Datum n={3} label="Studios" total={TOTAL} />
+      <div class="grid studios__grid">
+        <h2 class="t-display studios__title" id="studios-title" data-reveal>Two private<br />studios.</h2>
+        <div class="studios__a">
+          <Plate photo={photos.pilatesOverhead} ratio="4/5" n={3} caption="Pilates, one of the two studios" sizes="(min-width: 1024px) 33vw, 100vw" frame reveal zoom />
+        </div>
+        <div class="studios__b">
+          <Plate photo={photos.stepArms} ratio="1/1" focal="55% 50%" n={4} caption="Zumba Step" sizes="(min-width: 1024px) 22vw, 60vw" reveal />
+        </div>
+        <div class="studios__text">
+          <p class="t-lede">{studios.description}</p>
+          <p class="t-muted">Timber floors and mirrored walls, behind a door and away from the main floor.</p>
+          <dl class="spec">
+            <div><dt class="t-label">Classes</dt><dd>{studioClasses.join(' · ')}</dd></div>
+            <div><dt class="t-label">Also</dt><dd>Personal training sessions, on request</dd></div>
+            <div><dt class="t-label">Included</dt><dd>With every monthly membership</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Outdoors -->
+  <section class="section ground--black outdoor" id="outdoor" aria-labelledby="outdoor-title">
+    <div class="wrap">
+      <Datum n={4} label="Outdoors" total={TOTAL} />
+      <div class="grid outdoor__head">
+        <h2 class="t-display outdoor__title" id="outdoor-title" data-reveal>The outdoor<br />area.</h2>
+        <p class="t-lede outdoor__lede">{outdoor.description}</p>
+      </div>
+      <div class="outdoor__bleed bleed-both">
+        <Plate photo={photos.bootcampCoach} ratio="16/9" mobileRatio="4/3" n={5} caption="Bootcamp, the covered outdoor training area" sizes="100vw" reveal />
+      </div>
+      <div class="grid outdoor__foot">
+        <p class="t-muted outdoor__note">Turf under a steel roof, open at the sides, behind a screened palisade. Bootcamp runs out here.</p>
+        <dl class="spec outdoor__spec">
+          {outdoorSessions.map((l) => (
+            <div><dt class="t-label">Bootcamp</dt><dd class="t-num">{joinDays(l.days)} · {l.times}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Classes -->
+  <section class="section ground--limestone classes" id="classes" aria-labelledby="classes-title">
+    <div class="wrap">
+      <Datum n={5} label="Classes" total={TOTAL} />
+      <div class="grid classes__head">
+        <h2 class="t-display classes__title" id="classes-title" data-reveal>Find your<br />class.</h2>
+        <div class="classes__intro">
+          <p class="t-serif t-serif--sm">Same times, every week.</p>
+          <p class="t-muted">In our own words: “{groupClassesBlurb}”</p>
+        </div>
+      </div>
+      <ol class="cls">
+        {spotlights.map((s, i) => {
+          const c = classTypes.find((x) => x.id === s.ids[0])!;
+          const lines = whenLines(s.ids);
+          const space = c.space ? spaceLabel[c.space] : undefined;
+          return (
+            <li class:list={['cls__row', { 'cls__row--photo': s.photo }]} id={`class-${s.key}`}>
+              <span class="cls__no t-num" aria-hidden="true">C.{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="t-h3 cls__name">{s.name}</h3>
+              <p class="cls__desc">{c.description}</p>
+              <dl class="cls__when">
+                {lines.map((l) => (
+                  <div>
+                    <dt>{l.name ? `${l.name} · ` : ''}{joinDays(l.days)}</dt>
+                    <dd class="t-num">{l.times}</dd>
+                  </div>
+                ))}
+                {space && <div class="cls__where"><dt>Where</dt><dd>{space}</dd></div>}
+              </dl>
+              {s.photo && (
+                <div class="cls__photo">
+                  <Plate photo={photos[s.photo]} ratio="1/1" n={6 + i} caption={s.caption} sizes="(min-width: 1024px) 16vw, (min-width: 768px) 30vw, 50vw" reveal />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p class="classes__more">
+        <a class="link-arrow" href="#timetable"><span>The full weekly timetable</span><span class="arrow arrow--down" aria-hidden="true"></span></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 06 · Timetable: the drawing sheet -->
+  <section class="section ground--black timetable" id="timetable" aria-labelledby="timetable-title">
+    <div class="wrap">
+      <Datum n={6} label="Weekly schedule" total={TOTAL} />
+      <div class="sheet">
+        <div class="sheet__head">
+          <h2 class="t-display sheet__title" id="timetable-title">Class<br class="only-mobile" /> timetable.</h2>
+          <p class="sheet__lede t-muted">Every class, every week. Start times are 24-hour; end times are shown where published.</p>
+        </div>
+        <Timetable />
+        <div class="sheet__block">
+          <div class="sheet__cell sheet__legend" aria-hidden="true">
+            <span class="t-label t-label--muted">Key</span>
+            <span><i class="key key--ember"></i>Class</span>
+            <span><i class="key key--oak"></i>Opening hours</span>
+            <span><i class="key key--hatch"></i>No classes</span>
+          </div>
+          <div class="sheet__cell">
+            <span class="t-label t-label--muted">Opening hours</span>
+            <dl class="hours t-num">
+              {openingHours.map((p) => (
+                <div><dt>{p.longLabel}</dt><dd>{p.opens ? `${p.opens}–${p.closes}` : 'Closed'}</dd></div>
+              ))}
+            </dl>
+          </div>
+          <div class="sheet__cell sheet__note">
+            <span class="t-label t-label--muted">Note</span>
+            <p>{timetableNote.replace(' Follow us on Instagram for updates.', '')} <a class="link" href={instagram.url} target="_blank" rel="noopener">Follow us on Instagram for updates<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+          </div>
+          <div class="sheet__cell sheet__stamp" aria-hidden="true">
+            <span class="t-label t-label--muted">Sheet</span>
+            <span class="sheet__no">06</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid join">
+        <p class="join__h t-h3">Ready to join the classes?</p>
+        <p class="join__p t-muted">{classesIncluded}</p>
+        <div class="join__cta">
+          <a class="btn btn--primary" href="/membership"><span>Discover Membership</span><span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · Personal training + coming soon -->
+  <section class="section ground--gunmetal more" aria-label="Personal training and coming soon">
+    <div class="wrap">
+      <Datum n={7} label="On request" total={TOTAL} />
+      <div class="grid more__grid">
+        <section class="pt" id="personal-training" aria-labelledby="pt-title">
+          <h2 class="t-display pt__title" id="pt-title">Personal<br />training.</h2>
+          <p class="pt__big">Available on request.</p>
+          <p class="t-muted pt__body">One-to-one sessions can use the two private studios, away from the main floor. Ask the team and we will put you in touch.</p>
+          <dl class="spec pt__spec">
+            <div><dt class="t-label">Where</dt><dd>The private studios</dd></div>
+            <div><dt class="t-label">Trainers &amp; rates</dt><dd class="t-muted">Details to follow. Ask us for now.</dd></div>
+          </dl>
+          <div class="pt__cta">
+            <a class="btn btn--primary" href={enquireHref} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+            <a class="btn btn--secondary" href={telHref(phone)} data-track="call"><span>Call {phone.display}</span></a>
+          </div>
+        </section>
+        <section class="soon" id="coming-soon" aria-labelledby="soon-title">
+          <h2 class="t-label t-label--oak soon__title" id="soon-title">Coming soon</h2>
+          <ul class="soon__list">
+            {comingSoon.map((c) => <li>{c.name}</li>)}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · Events and challenges -->
+  <section class="section ground--limestone events" id="events" aria-labelledby="events-title">
+    <div class="wrap">
+      <Datum n={8} label="Events" total={TOTAL} />
+      <div class="grid events__head">
+        <h2 class="t-display events__title" id="events-title" data-reveal>Events and<br />challenges.</h2>
+        <div class="events__intro">
+          <p class="t-lede">{eventsCopy.intro}</p>
+          <p class="t-muted">Challenges, races and days out, set by the club and its community. Push a little further, together.</p>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <section class="ev-up" aria-labelledby="ev-up-title">
+        <h3 class="t-label ev-label" id="ev-up-title">Upcoming</h3>
+        {upcomingEvents.length ? (
+          <ul class="ev-list">
+            {upcomingEvents.map((e) => (
+              <li><span class="ev-list__name">{e.name}</span><span class="t-num">{e.dateAsGiven}</span><span class="t-num">{formatRand(e.fee)}</span></li>
+            ))}
+          </ul>
+        ) : (
+          <div class="ev-up__empty">
+            <p class="ev-up__msg">{eventsCopy.empty}</p>
+            <p class="t-muted ev-up__how">To hear about the next one, follow us on Instagram or send an enquiry and ask to be told.</p>
+            <div class="ev-up__links">
+              <a class="link-arrow" href={instagram.url} target="_blank" rel="noopener"><span>Follow {instagram.handle}</span><span class="arrow" aria-hidden="true"></span><span class="sr-only"> (Instagram, opens in a new tab)</span></a>
+              <a class="link-arrow" href={enquireHref} data-track="enquiry"><span>Enquire</span><span class="arrow" aria-hidden="true"></span></a>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <!-- The challenge -->
+      <article class="one80" aria-labelledby="one80-title">
+        <div class="one80__top">
+          <p class="t-label ev-label">The club's challenge</p>
+          <h3 class="one80__name" id="one80-title">{one80.name}</h3>
+        </div>
+        <dl class="one80__facts">
+          <div><dt class="t-label">Format</dt><dd>6-week challenge</dd></div>
+          <div><dt class="t-label">Entry fee</dt><dd class="one80__fee t-num">{formatRand(one80.fee)}</dd></div>
+          <div><dt class="t-label">Start date</dt><dd><span class="t-num">{one80.dateAsGiven}</span><span class="one80__caveat">As last published. Confirm the next intake with the club.</span></dd></div>
+          <div><dt class="t-label">Where</dt><dd>{one80.venue}</dd></div>
+        </dl>
+        <div class="one80__body">
+          <blockquote class="quote">
+            <p>“{one80.body}”</p>
+            <footer class="t-label">From the original announcement</footer>
+          </blockquote>
+          <ul class="one80__goals" aria-label="Goals">
+            {one80.points?.map((p) => <li>{p}</li>)}
+          </ul>
+          <div class="one80__cta">
+            <a class="btn btn--ink" href={telHref(phone)} data-track="call"><span>Call {phone.display}</span></a>
+            <a class="link-arrow" href={enquireHref} data-track="enquiry"><span>Enquire about ONE-80</span><span class="arrow" aria-hidden="true"></span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Past -->
+      <section class="ev-past" aria-labelledby="ev-past-title">
+        <h3 class="t-label ev-label" id="ev-past-title">Past events</h3>
+        {pastEvents.map((e) => (
+          <article class="past" aria-labelledby={`past-${e.id}`}>
+            <div class="past__head">
+              <h4 class="past__name" id={`past-${e.id}`}>{e.name}</h4>
+              <p class="past__host">{e.host}</p>
+            </div>
+            <dl class="past__facts t-num">
+              <div><dt class="t-label">Date</dt><dd>{e.dateAsGiven}{e.time && ` · ${e.time}`}</dd></div>
+              <div><dt class="t-label">Venue</dt><dd>{e.venue}</dd></div>
+              <div><dt class="t-label">Entry fee</dt><dd>{formatRand(e.fee)}</dd></div>
+            </dl>
+            <div class="past__body">
+              <p class="past__sum">{e.summary}.</p>
+              <ul class="past__details">
+                {e.details?.map((d) => <li>{d}.</li>)}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <!-- Community + CTA -->
+      <div class="grid ev-foot">
+        <div class="ev-foot__a">
+          <Plate photo={photos.eventWater} ratio="4/5" n={9} caption="Water station, a local event" sizes="(min-width: 1024px) 29vw, 60vw" reveal />
+        </div>
+        <div class="ev-foot__b">
+          <Plate photo={photos.eventFlag} ratio="4/5" focal="35% 55%" n={10} caption="Out with the flag" sizes="(min-width: 1024px) 22vw, 47vw" reveal />
+        </div>
+        <div class="ev-foot__text">
+          <p class="t-label t-label--oak">{community.eyebrow}</p>
+          <p class="ev-foot__h">{community.eventsHeading}</p>
+          <p class="t-h3 ev-foot__cta-h">{eventsCopy.ctaHeading}</p>
+          <p class="t-muted">{eventsCopy.ctaBody}</p>
+          <div class="ev-foot__cta">
+            <a class="btn btn--ink" href={telHref(phone)} data-track="call"><span>Call {phone.display}</span></a>
+            <a class="btn btn--secondary" href="/contact"><span>Arrange a visit</span><span class="arrow" aria-hidden="true"></span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .anchor-alias { position: absolute; top: 0; }
+
+  /* Shared bits */
+  .spec { border-top: 1px solid var(--rule); max-width: 32rem; }
+  .spec > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  .spec dt { color: var(--fg-muted); padding-top: 0.2rem; }
+  .spec dd { font-weight: 600; }
+  .quote { margin: 2rem 0 0; padding-left: 1.25rem; border-left: 2px solid var(--accent-text); max-width: 32rem; }
+  .quote p { font-size: 1.0625rem; line-height: 1.6; }
+  .quote footer { margin-top: 0.75rem; color: var(--fg-muted); }
+
+  /* 01 Opening */
+  .open { padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)); }
+  .open :global(.datum) { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .open__kicker { margin-bottom: 1.5rem; }
+  .open__title { font-size: clamp(3.25rem, 11vw, 11.5rem); }
+  .open__intro { margin-top: 2rem; max-width: 30rem; }
+  .open__intro .t-lede { margin-bottom: 1rem; }
+  .open__index { margin-top: 3rem; }
+  .open__indexlabel { margin-bottom: 0.75rem; }
+  .open__index ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); border-top: 1px solid var(--rule-strong); }
+  .open__index li { border-bottom: 1px solid var(--rule); }
+  .open__index a {
+    display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; text-decoration: none;
+    font-weight: 600; font-size: 0.9375rem; line-height: 1.2;
+    transition: color var(--motion-fast) var(--ease-premium);
+  }
+  .open__index a:hover { color: var(--color-smoked-oak); }
+  .open__no { font-family: var(--font-display); font-stretch: 112%; font-weight: 650; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--accent-text); }
+  .open__plate { margin-top: 3.5rem; }
+
+  .open__block { margin-top: 2rem; border-top: 1px solid var(--rule); }
+  .open__block > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); font-size: 0.875rem; }
+  .open__block dt { color: var(--fg-muted); padding-top: 0.15rem; }
+  .open__block dd { font-weight: 600; }
+  @media (min-width: 768px) {
+    .open__title { grid-column: 1 / -1; }
+    .open__block { grid-column: 1 / -1; }
+    .open__intro { grid-column: 1 / 6; }
+    .open__index { grid-column: 1 / -1; }
+    .open__index ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .open__kicker { grid-column: 1 / 8; }
+    .open__title { grid-column: 1 / 9; grid-row: 2; }
+    .open__block { grid-column: 9 / 13; grid-row: 2; align-self: end; margin: 0 0 0.75rem; }
+    .open__intro { grid-column: 1 / 5; grid-row: 3; margin-top: 3.5rem; }
+    .open__plate { grid-column: 6 / 13; grid-row: 3 / 5; margin-top: 3.5rem; }
+    .open__plate :global(.plate) { margin-left: auto; }
+    .open__index { grid-column: 1 / 5; grid-row: 4; align-self: end; margin-top: 2.5rem; }
+    .open__index ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .open__index a { font-size: 0.875rem; }
+  }
+
+  /* 02 Floor */
+  .floor__grid { row-gap: 2.5rem; }
+  .floor__title { margin-bottom: 1.75rem; }
+  .floor__text .t-lede { max-width: 30rem; }
+  .floor__schedule { margin-top: 1rem; }
+  .floor__schedule h3 { margin-bottom: 0.75rem; }
+  .schedule { border-top: 1px solid var(--rule-strong); }
+  .schedule li { display: grid; grid-template-columns: 3.25rem 1fr; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  .schedule__no { font-family: var(--font-display); font-stretch: 112%; font-weight: 650; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--accent-text); padding-top: 0.3rem; }
+  @media (min-width: 768px) {
+    .floor__main { grid-column: 1 / 5; }
+    .floor__text { grid-column: 5 / -1; align-self: end; }
+    .floor__schedule { grid-column: 1 / 5; }
+    .floor__detail { grid-column: 5 / -1; margin-top: 1rem; }
+  }
+  @media (min-width: 1024px) {
+    .floor__grid { row-gap: 3rem; }
+    .floor__main { grid-column: 1 / 6; grid-row: 1 / 3; }
+    .floor__text { grid-column: 7 / 12; grid-row: 1; align-self: start; padding-top: 1rem; }
+    .floor__schedule { grid-column: 7 / 12; grid-row: 2; align-self: end; margin: 0; }
+    .floor__detail { grid-column: 4 / 11; grid-row: 3; margin-top: 3rem; }
+  }
+
+  /* 03 Studios */
+  .studios__grid { row-gap: 2rem; }
+  .studios__b { width: 62%; margin-left: auto; position: relative; z-index: 1; }
+  .studios__b :global(.plate__media) { outline: 8px solid var(--bg); }
+  .studios__text .t-lede { max-width: 30rem; margin-bottom: 1rem; }
+  .studios__text .t-muted { max-width: 30rem; margin-bottom: 2rem; }
+  @media (min-width: 768px) {
+    .studios__title { grid-column: 1 / -1; }
+    .studios__a { grid-column: 1 / 6; }
+    .studios__b { grid-column: 5 / -1; width: auto; margin: 0 0 3rem; align-self: end; }
+    .studios__text { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .studios__grid { row-gap: 0; }
+    .studios__title { grid-column: 1 / 7; grid-row: 1; }
+    .studios__text { grid-column: 1 / 6; grid-row: 2; align-self: end; padding-bottom: 1rem; }
+    .studios__a { grid-column: 7 / 11; grid-row: 1 / 3; }
+    .studios__b { grid-column: 10 / 13; grid-row: 2; margin: 0 0 -5rem; align-self: end; }
+  }
+
+  /* 04 Outdoor */
+  .outdoor__head { margin-bottom: 3rem; row-gap: 1.5rem; align-items: end; }
+  .outdoor__lede { max-width: 30rem; }
+  .outdoor__bleed :global(.plate) { max-width: none; }
+  .outdoor__bleed :global(.plate__caption) { padding-inline: var(--inline-pad-vw); }
+  .outdoor__foot { margin-top: 2.5rem; row-gap: 1.5rem; }
+  .outdoor__note { max-width: 30rem; }
+  @media (min-width: 768px) {
+    .outdoor__title { grid-column: 1 / 5; }
+    .outdoor__lede { grid-column: 5 / -1; }
+    .outdoor__note { grid-column: 1 / 5; }
+    .outdoor__spec { grid-column: 5 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .outdoor__title { grid-column: 1 / 7; }
+    .outdoor__lede { grid-column: 8 / 12; }
+    .outdoor__note { grid-column: 1 / 6; }
+    .outdoor__spec { grid-column: 8 / 13; }
+  }
+
+  /* 05 Classes */
+  .classes__head { margin-bottom: clamp(3rem, 6vw, 5rem); row-gap: 1.5rem; align-items: end; }
+  .classes__intro .t-serif { margin-bottom: 1rem; }
+  .classes__intro .t-muted { max-width: 30rem; }
+  @media (min-width: 768px) {
+    .classes__title { grid-column: 1 / 5; }
+    .classes__intro { grid-column: 5 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .classes__title { grid-column: 1 / 7; }
+    .classes__intro { grid-column: 8 / 13; }
+  }
+  .cls { border-top: 1px solid var(--rule-strong); }
+  .cls__row {
+    display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0.75rem;
+    padding: 2rem 0; border-bottom: 1px solid var(--rule);
+  }
+  .cls__no { font-family: var(--font-display); font-stretch: 112%; font-weight: 650; font-size: 0.6875rem; letter-spacing: 0.14em; color: var(--accent-text); padding-top: 0.6rem; grid-row: 1; }
+  .cls__name { grid-column: 2; }
+  .cls__desc { grid-column: 2; max-width: 34rem; margin: 0; }
+  .cls__when { grid-column: 2; border-top: 1px solid var(--rule); }
+  .cls__when > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  .cls__when dt { color: var(--fg-muted); }
+  .cls__when dd { font-weight: 700; text-align: right; }
+  .cls__where dd { font-weight: 600; }
+  .cls__photo { grid-column: 2; width: 72%; margin-top: 0.5rem; }
+  @media (min-width: 768px) {
+    .cls__row { grid-template-columns: 3.5rem minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--col-gap); }
+    .cls__name { grid-column: 2; }
+    .cls__desc { grid-column: 2; }
+    .cls__when { grid-column: 3; grid-row: 1 / 3; align-self: start; }
+    .cls__photo { grid-column: 3; grid-row: 3; width: 100%; }
+  }
+  @media (min-width: 1024px) {
+    .cls__row { grid-template-columns: 4rem minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2fr); padding: 2.25rem 0; align-items: start; }
+    .cls__name { grid-column: 2; grid-row: 1; }
+    .cls__desc { grid-column: 3; grid-row: 1; padding-top: 0.2rem; }
+    .cls__when { grid-column: 4; grid-row: 1; }
+    .cls__photo { grid-column: 5; grid-row: 1; margin: 0; }
+  }
+  .classes__more { margin-top: 2rem; }
+
+  /* 06 Timetable sheet */
+  .sheet {
+    position: relative; border: 1px solid var(--rule);
+    padding: clamp(1.25rem, 3.5vw, 3rem);
+    margin-inline: calc(-1 * clamp(0rem, 1.5vw, 1.5rem));
+    background:
+      linear-gradient(var(--rule), var(--rule)) 0 0 / 100% 1px no-repeat;
+  }
+  @media (max-width: 767.98px) { .sheet { border: 0; padding: 0; margin: 0; background: none; } }
+  .sheet::before, .sheet::after {
+    content: ""; position: absolute; width: 22px; height: 22px; border: 0 solid var(--color-smoked-oak);
+  }
+  .sheet::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+  .sheet::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+  @media (max-width: 767.98px) { .sheet::before, .sheet::after { display: none; } }
+  .sheet__head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); align-items: end; }
+  .sheet__lede { max-width: 26rem; margin: 0; }
+  @media (min-width: 1024px) {
+    .sheet__head { grid-template-columns: 1fr auto; }
+    .sheet__lede { text-align: right; }
+  }
+  .sheet__block {
+    display: grid; grid-template-columns: 1fr; margin-top: 2.5rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .sheet__cell { padding: 1.25rem 0; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.875rem; }
+  .sheet__legend { flex-direction: row; flex-wrap: wrap; gap: 0.6rem 1.5rem; align-items: center; }
+  .sheet__legend .t-label { flex-basis: 100%; }
+  .key { display: inline-block; width: 12px; height: 12px; margin-right: 0.5rem; vertical-align: -1px; }
+  .key--ember { width: 7px; height: 7px; background: var(--color-ember); vertical-align: 1px; }
+  .key--oak { height: 2px; width: 18px; background: var(--color-smoked-oak); vertical-align: 3px; }
+  .key--hatch { border: 1px solid var(--rule); background: repeating-linear-gradient(135deg, transparent 0 3px, rgb(184 176 164 / 0.6) 3px 4px); }
+  .hours > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+  .hours dt { color: var(--fg-muted); }
+  .hours dd { font-weight: 600; white-space: nowrap; }
+  .sheet__note p { margin: 0; max-width: 24rem; }
+  .sheet__stamp { display: none; }
+  .sheet__no { font-family: var(--font-display); font-weight: 760; font-stretch: 76%; font-size: 3.5rem; line-height: 0.85; color: var(--color-smoked-oak); }
+  @media (min-width: 768px) {
+    .sheet__block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet__cell { padding: 1.25rem 1.5rem 1.25rem 0; }
+    .sheet__cell:nth-child(even) { padding-left: 1.5rem; border-left: 1px solid var(--rule); }
+  }
+  @media (min-width: 1024px) {
+    .sheet__block { grid-template-columns: 1.1fr 1.2fr 1.4fr 0.5fr; }
+    .sheet__cell { border-bottom: 0; padding: 1.25rem 1.5rem; border-left: 1px solid var(--rule); }
+    .sheet__cell:first-child { border-left: 0; padding-left: 0; }
+    .sheet__stamp { display: flex; justify-content: space-between; }
+  }
+
+  .join { margin-top: clamp(3.5rem, 7vw, 6rem); row-gap: 1rem; align-items: end; }
+  .join__p { max-width: 28rem; margin: 0; }
+  @media (min-width: 768px) {
+    .join__h { grid-column: 1 / 4; }
+    .join__p { grid-column: 4 / 7; }
+    .join__cta { grid-column: 7 / -1; justify-self: end; }
+  }
+  @media (min-width: 1024px) {
+    .join__h { grid-column: 1 / 5; }
+    .join__p { grid-column: 6 / 10; }
+    .join__cta { grid-column: 10 / 13; }
+  }
+
+  /* 07 PT + coming soon */
+  .more__grid { row-gap: 4rem; }
+  .pt__title { margin-bottom: 1.5rem; }
+  .pt__big { font-family: var(--font-editorial); font-size: clamp(2rem, 3.6vw, 3.5rem); line-height: 1.05; color: var(--color-smoked-oak); font-style: italic; margin-bottom: 1.5rem; }
+  .pt__body { max-width: 30rem; margin-bottom: 2rem; }
+  .pt__spec dd.t-muted { font-weight: 500; }
+  .pt__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .soon__title { padding-bottom: 0.75rem; border-bottom: 1px solid var(--rule-strong); color: var(--fg-muted); }
+  .soon__list li {
+    padding: 0.8rem 0; border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display); font-weight: 600; font-stretch: 100%; text-transform: uppercase;
+    letter-spacing: 0.06em; font-size: 0.9375rem; color: var(--text-secondary);
+  }
+  @media (min-width: 768px) {
+    .pt { grid-column: 1 / 6; }
+    .soon { grid-column: 6 / -1; align-self: end; }
+  }
+  @media (min-width: 1024px) {
+    .pt { grid-column: 1 / 8; }
+    .soon { grid-column: 9 / 13; }
+  }
+
+  /* 08 Events */
+  .events__head { margin-bottom: clamp(3rem, 6vw, 5rem); row-gap: 1.5rem; align-items: end; }
+  .events__intro .t-lede { margin-bottom: 1rem; max-width: 30rem; }
+  .events__intro .t-muted { max-width: 30rem; }
+  @media (min-width: 768px) {
+    .events__title { grid-column: 1 / 5; }
+    .events__intro { grid-column: 5 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .events__title { grid-column: 1 / 7; }
+    .events__intro { grid-column: 8 / 13; }
+  }
+  .ev-label { color: var(--fg-muted); padding-bottom: 0.75rem; border-bottom: 1px solid var(--rule-strong); margin-bottom: 0; }
+  .ev-up__empty { display: grid; gap: 0.75rem 2rem; padding: 1.75rem 0 2rem; border-bottom: 1px solid var(--rule); }
+  .ev-up__msg { font-family: var(--font-display); font-weight: 700; font-stretch: 82%; text-transform: uppercase; font-size: clamp(1.375rem, 2.2vw, 2rem); line-height: 1.05; margin: 0; }
+  .ev-up__how { margin: 0; max-width: 30rem; }
+  .ev-up__links { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+  @media (min-width: 1024px) {
+    .ev-up__empty { grid-template-columns: 5fr 4fr 3fr; align-items: center; }
+    .ev-up__links { justify-content: flex-end; }
+  }
+
+  .one80 { margin-top: clamp(4rem, 8vw, 7rem); display: grid; row-gap: 2rem; }
+  .one80__top .ev-label { margin-bottom: 1.5rem; }
+  .one80__name { font-family: var(--font-display); font-weight: 800; font-stretch: 72%; text-transform: uppercase; font-size: clamp(3.25rem, 10vw, 9rem); line-height: 0.86; letter-spacing: -0.02em; }
+  .one80__sum { margin-top: 1rem; color: var(--fg-muted); }
+  .one80__facts { border-top: 1px solid var(--rule-strong); }
+  .one80__facts > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+  .one80__facts dt { color: var(--fg-muted); padding-top: 0.25rem; }
+  .one80__facts dd { font-weight: 600; }
+  .one80__fee { font-family: var(--font-display); font-weight: 760; font-stretch: 76%; font-size: 2.25rem; line-height: 1; }
+  .one80__caveat { display: block; font-weight: 500; font-size: 0.875rem; color: var(--fg-muted); margin-top: 0.2rem; }
+  .one80__body .quote { margin-top: 0; }
+  .one80__goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2rem; border-top: 1px solid var(--rule); }
+  .one80__goals li {
+    padding: 0.85rem 0.75rem 0.85rem 0; border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display); font-weight: 640; font-stretch: 118%; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.6875rem;
+  }
+  .one80__goals li:nth-child(even) { padding-left: 1rem; border-left: 1px solid var(--rule); }
+  .one80__cta { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: center; margin-top: 2rem; }
+  @media (min-width: 1024px) {
+    .one80 { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 3rem; }
+    .one80__top { grid-column: 1 / -1; }
+    .one80__facts { grid-column: 1 / 6; }
+    .one80__body { grid-column: 7 / 13; }
+  }
+
+  .ev-past { margin-top: clamp(4rem, 8vw, 7rem); }
+  .past { display: grid; row-gap: 1.25rem; padding: 2rem 0; border-bottom: 1px solid var(--rule); }
+  .past__name { font-family: var(--font-display); font-weight: 760; font-stretch: 78%; text-transform: uppercase; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 0.95; color: var(--color-stone-ink); }
+  .past__host { margin: 0.6rem 0 0; color: var(--fg-muted); font-size: 0.9375rem; }
+  .past__facts > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  .past__facts dt { color: var(--fg-muted); padding-top: 0.2rem; }
+  .past__facts dd { font-weight: 600; }
+  .past__sum { font-weight: 600; margin-bottom: 0.6rem; }
+  .past__details li { color: var(--fg-muted); padding: 0.15rem 0; }
+  @media (min-width: 1024px) {
+    .past { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
+    .past__head { grid-column: 1 / 5; }
+    .past__facts { grid-column: 5 / 9; border-top: 1px solid var(--rule); }
+    .past__body { grid-column: 9 / 13; }
+  }
+
+  .ev-foot { margin-top: clamp(4.5rem, 9vw, 8rem); row-gap: 2rem; }
+  .ev-foot__a { width: 70%; }
+  .ev-foot__b { width: 52%; margin: 0 0 0 auto; position: relative; z-index: 1; }
+  .ev-foot__b :global(.plate__media) { outline: 8px solid var(--bg); }
+  .ev-foot__h { font-family: var(--font-editorial); font-style: italic; font-size: clamp(1.75rem, 2.6vw, 2.75rem); line-height: 1.05; color: var(--accent-text); margin: 0.75rem 0 2.5rem; }
+  .ev-foot__cta-h { margin-bottom: 1rem; }
+  .ev-foot__text .t-muted { max-width: 28rem; }
+  .ev-foot__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  @media (min-width: 768px) {
+    .ev-foot__a { grid-column: 1 / 4; width: auto; }
+    .ev-foot__b { grid-column: 4 / 6; width: auto; margin: 0; align-self: end; }
+    .ev-foot__text { grid-column: 6 / -1; align-self: end; }
+  }
+  @media (min-width: 1024px) {
+    .ev-foot__a { grid-column: 1 / 5; }
+    .ev-foot__b { grid-column: 5 / 8; margin-bottom: -3rem; }
+    .ev-foot__text { grid-column: 9 / 13; }
+  }
+  @media (max-width: 479.98px) {
+    .pt__cta .btn, .ev-foot__cta .btn, .one80__cta .btn { width: 100%; }
+  }
+</style>

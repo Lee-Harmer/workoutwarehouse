@@ -1,0 +1,52 @@
+---
+/**
+ * /the-club · 07 Community — Gunmetal. The original community section (copy verbatim) and its
+ * photographs (Com1–5 plus floor shots) as the shared Gallery: no autoplay marquee.
+ */
+import Datum from '../Datum.astro';
+import Gallery, { type GalleryItem } from '../Gallery.astro';
+import { photos } from '../../data/photos';
+import { community } from '../../data/amenities';
+import { TOTAL } from './chapters';
+
+const items: GalleryItem[] = [
+  { photo: photos.groupFloor, caption: 'After class, on the floor', format: 'portrait' },
+  { photo: photos.eventGroup, caption: 'Out at an event, in the rain', format: 'portrait' },
+  { photo: photos.pushupLine, caption: 'Push-up line', format: 'square', focal: '50% 62%' },
+  { photo: photos.eventPair, caption: 'Event day', format: 'portrait' },
+  { photo: photos.eventWater, caption: 'Running the water station', format: 'portrait' },
+  { photo: photos.eventFlag, caption: 'By the flag', format: 'square', focal: '40% 55%' },
+  { photo: photos.voucherMural, caption: 'A voucher, under the mural', format: 'portrait' },
+  { photo: photos.eventTrio, caption: 'Under the Carwash flag', format: 'portrait' },
+];
+---
+<section class="section ground--gunmetal comm" id="community" aria-labelledby="comm-title">
+  <div class="wrap">
+    <Datum n={7} label={community.eyebrow} total={TOTAL} />
+    <div class="grid comm__head">
+      <h2 class="t-display comm__title" id="comm-title" data-reveal>{community.heading}</h2>
+      <div class="comm__intro">
+        <p class="t-serif t-serif--md comm__serif">{community.eventsHeading}</p>
+        <p class="comm__body">{community.body}</p>
+        <a class="link-arrow" href="/training#events"><span>Events and challenges</span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </div>
+  <Gallery id="club-community" label="The Workout Warehouse community in eight photographs" items={items} startAt={20} />
+</section>
+
+<style>
+  .comm__head { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); align-items: end; }
+  .comm__title { max-width: 14ch; }
+  .comm__intro { margin-top: 2rem; max-width: 28rem; }
+  .comm__serif { margin-bottom: 1rem; }
+  .comm__body { font-size: var(--type-lede); line-height: 1.55; font-weight: 500; }
+  @media (min-width: 768px) {
+    .comm__title { grid-column: 1 / 6; }
+    .comm__intro { grid-column: 6 / -1; margin: 0; }
+  }
+  @media (min-width: 1024px) {
+    .comm__title { grid-column: 1 / 8; }
+    .comm__intro { grid-column: 9 / 13; }
+  }
+</style>

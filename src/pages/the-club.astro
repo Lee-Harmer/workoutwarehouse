@@ -1,0 +1,45 @@
+---
+/**
+ * The Club — the brand and the building.
+ * Sheets: 01 opening (+ chapter index) · 02 story · 03 spaces · 04 fuel · 05 car wash · 06 merch
+ *         · 07 community · 08 close · 09 footer.
+ * Grounds: black · limestone · black · limestone · gunmetal · black · gunmetal · black.
+ * Plates: PL.01 opening · 02 story · 03–07 spaces (05 full-bleed) · 08–13 fuel · 14–16 car wash
+ *         · 17–19 merch · 20–27 community gallery.
+ * Framed plates: 02 (mural), 06 (sauna, + the page's one lamp), 08 (latte) = 3.
+ * Anchors: #story #spaces (#facilities alias) #fuel #car-wash (#while-you-train alias) #merch #community.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Opening from '../components/club/Opening.astro';
+import Story from '../components/club/Story.astro';
+import Spaces from '../components/club/Spaces.astro';
+import Fuel from '../components/club/Fuel.astro';
+import CarWash from '../components/club/CarWash.astro';
+import Merch from '../components/club/Merch.astro';
+import Community from '../components/club/Community.astro';
+import Close from '../components/club/Close.astro';
+import { photos } from '../data/photos';
+import { TOTAL } from '../components/club/chapters';
+
+const title = 'The Club — The Workout Warehouse';
+const description =
+  'Inside The Workout Warehouse on Bell Street, Howick: gym floor, two studios, outdoor yard, Recovery Zone, coffee shop, FitChef meals, merch and a car wash with prices.';
+---
+<BaseLayout
+  title={title}
+  description={description}
+  path="/the-club"
+  ogImage={photos.rowMural.src}
+  ogImageAlt={photos.rowMural.alt}
+  sheets={TOTAL}
+  footerCta={false}
+>
+  <Opening />
+  <Story />
+  <Spaces />
+  <Fuel />
+  <CarWash />
+  <Merch />
+  <Community />
+  <Close />
+</BaseLayout>

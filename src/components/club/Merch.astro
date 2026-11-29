@@ -1,0 +1,55 @@
+---
+/**
+ * /the-club · 06 Merch — Forged Black. Image-led: three plates of different formats stepped across
+ * the grid, the original copy verbatim beneath, "Pop In & Grab Yours" → /contact (original CTA).
+ */
+import Datum from '../Datum.astro';
+import Plate from '../Plate.astro';
+import { photos } from '../../data/photos';
+import { merch } from '../../data/amenities';
+import { TOTAL } from './chapters';
+---
+<section class="section ground--black merch" id="merch" aria-labelledby="merch-title">
+  <div class="wrap">
+    <Datum n={6} label={merch.eyebrow} total={TOTAL} />
+    <div class="grid merch__grid">
+      <div class="merch__a">
+        <Plate photo={photos.merchCaps} ratio="4/5" focal="45% 40%" n={17} caption="Trucker caps and the lion tee" sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw" reveal zoom />
+      </div>
+      <div class="merch__b">
+        <Plate photo={photos.merchLounge} ratio="1/1" focal="40% 62%" n={18} caption="On the table in the lounge" sizes="(min-width: 1024px) 22vw, (min-width: 768px) 34vw, 60vw" reveal />
+      </div>
+      <div class="merch__c">
+        <Plate photo={photos.merchRail} ratio="3/4" focal="50% 62%" n={19} caption="The rail" sizes="(min-width: 1024px) 22vw, (min-width: 768px) 28vw, 50vw" reveal />
+      </div>
+      <div class="merch__text">
+        <h2 class="t-h2 merch__title" id="merch-title">{merch.heading}</h2>
+        <p class="merch__body">{merch.body}</p>
+        <a class="link-arrow merch__cta" href="/contact"><span>{merch.cta}</span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .merch__b { width: 62%; margin: 2rem 0 0 auto; }
+  .merch__c { width: 50%; margin-top: 1.5rem; }
+  .merch__text { margin-top: 3rem; }
+  .merch__title { margin-bottom: 1.5rem; max-width: 12ch; }
+  .merch__body { font-size: var(--type-lede); line-height: 1.55; font-weight: 500; max-width: 34rem; }
+  .merch__cta { margin-top: 1.5rem; }
+
+  @media (min-width: 768px) {
+    .merch__a { grid-column: 1 / 5; grid-row: 1 / 3; }
+    .merch__b { grid-column: 5 / -1; grid-row: 1; width: auto; margin: 0; padding-left: 2rem; }
+    .merch__c { grid-column: 5 / 8; grid-row: 2; width: auto; margin: 2rem 0 0 2rem; align-self: start; }
+    .merch__text { grid-column: 1 / -1; grid-row: 3; margin-top: 4rem; }
+  }
+  @media (min-width: 1024px) {
+    .merch__grid { align-items: start; }
+    .merch__a { grid-column: 1 / 6; grid-row: 1 / 3; }
+    .merch__b { grid-column: 7 / 10; grid-row: 1; padding: 0; margin-top: 0; }
+    .merch__c { grid-column: 10 / 13; grid-row: 1; margin: 7rem 0 0; }
+    .merch__text { grid-column: 7 / 12; grid-row: 2; margin-top: 3.5rem; }
+  }
+</style>
