@@ -2,15 +2,13 @@
  * Site configuration. The ONLY place where environment values are read.
  * PUBLIC_* values are inlined at build time (they are public by design).
  */
-import { SITE_URL, SITE_URL_PLACEHOLDER } from './site-url.mjs';
+import { SITE_URL } from './site-url.mjs';
 
 const env = import.meta.env;
 const clean = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 export const siteConfig = {
   url: SITE_URL as string,
-  /** true while the production domain is unconfirmed. */
-  urlIsPlaceholder: SITE_URL === SITE_URL_PLACEHOLDER,
   locale: 'en_ZA',
   lang: 'en-ZA',
   /** Cloudflare Web Analytics token. null = no beacon is rendered. */

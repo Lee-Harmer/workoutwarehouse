@@ -9,7 +9,7 @@ How to build, preview and deploy the site, and how every integration (enquiry en
 - Only two routes run on the Worker:
   - `src/pages/api/enquiry.ts` — the enquiry endpoint (see *Enquiry endpoint*).
   - `src/pages/google40f3fc545949a2c8.html.ts` — see *Google verification file* below.
-- `@astrojs/sitemap` writes `sitemap-index.xml`. `site` comes from `SITE_URL`, which falls back to the placeholder domain in `src/config/site-url.mjs`.
+- `@astrojs/sitemap` writes `sitemap-index.xml`. `site` comes from `SITE_URL`, which falls back to the production domain in `src/config/site-url.mjs`.
 
 ## Commands
 
@@ -43,13 +43,19 @@ Prerendered HTML lands in `dist/client/<route>/index.html`. Deploy with `npm run
 
 **No KV namespace is needed.** `astro.config.mjs` sets `session: false`, so the adapter no longer declares the `SESSION` KV binding (verified: `kv_namespaces: []` in the generated `dist/server/wrangler.json`).
 
+## Domain
+
+- Cloudflare zone: `theworkoutwarehouse.co.za` (nameservers moved from GoDaddy to Cloudflare). Custom domains (`wrangler.jsonc` → `routes`) attach `www.` and the apex to the Worker; Cloudflare creates the DNS records and TLS certificates. **The zone must be Active before `wrangler deploy` can attach them.**
+- `www.theworkoutwarehouse.co.za` is canonical (`src/config/site-url.mjs`). The apex is 301-redirected to www with a zone rule: dashboard → the zone → Rules → Templates → "Redirect from root to WWW" (keep query string). Static assets are served before the Worker, so the redirect cannot live in `_redirects` or the Worker.
+- After the first deploy, verify the domain property in Google Search Console and submit `/sitemap-index.xml`.
+
 ## Environment
 
 Copy `.env.example` to `.env`. All `PUBLIC_*` values are inlined into the static HTML at build time.
 
 | Variable | Effect |
 |---|---|
-| `SITE_URL` | Canonical, Open Graph and sitemap origin. The default is a **placeholder**. |
+| `SITE_URL` | Canonical, Open Graph and sitemap origin. Defaults to `https://www.theworkoutwarehouse.co.za`. |
 | `PUBLIC_CF_ANALYTICS_TOKEN` | Renders the Cloudflare Web Analytics beacon and the `data-track` click hook. Empty means nothing is rendered. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Renders the Turnstile widget in the enquiry form. The secret key must be a Worker secret, never a `PUBLIC_*` value. |
 | `PUBLIC_ENQUIRY_ENABLED` | Reserved (`siteConfig.enquiryEnabled`). Unused: the form always posts and shows its fallback unless the endpoint answers `{ ok: true }`. |
@@ -188,7 +194,7 @@ Measured with `wrangler dev` on the built output:
 
 ## robots.txt and sitemap
 
-- `/robots.txt` is generated at build time by `src/pages/robots.txt.ts` from `siteConfig.url`, so the (placeholder) domain lives only in `src/config/site-url.mjs`. It allows everything except `/api/` and points to `/sitemap-index.xml`.
+- `/robots.txt` is generated at build time by `src/pages/robots.txt.ts` from `siteConfig.url`, so the domain lives only in `src/config/site-url.mjs`. It allows everything except `/api/` and points to `/sitemap-index.xml`.
 - The sitemap filter (`astro.config.mjs`) excludes `/api/`, the verification file and every path in `NOINDEX_PATHS` (`src/config/indexing.mjs`: currently `/privacy`, a draft, and `/team`, no profiles yet). **A page that sets `noindex` must be listed there too**, and removed when it drops `noindex`. Verified: the sitemap lists `/`, `/contact`, `/journal` (+3 articles), `/membership`, `/recovery`, `/the-club`, `/training`.
 - Every built page has a canonical URL (no trailing slash) and Open Graph tags (`Seo.astro`). HealthClub JSON-LD (`src/lib/jsonld.ts`, confirmed facts only: name, url, telephone, email, address, opening hours, sameAs Instagram/Facebook; no geo, rating or price range) is on `/` and `/contact`.
 

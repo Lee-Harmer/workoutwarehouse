@@ -15,10 +15,20 @@
     // Old *.html URLs are 301-redirected by public/_redirects (evaluated before HTML handling).
     "run_worker_first": ["/google40f3fc545949a2c8.html"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Production hostnames. Custom domains need the zone to be Active in Cloudflare (nameservers switched).
+  // The apex 301s to www via a zone redirect rule (docs/deploy.md, "Domain"); it is attached here so it has DNS + TLS.
+  "routes": [
+    { "pattern": "www.theworkoutwarehouse.co.za", "custom_domain": true },
+    { "pattern": "theworkoutwarehouse.co.za", "custom_domain": true }
+  ],
+  "vars": {
+    "ENQUIRY_TO": "hmtraining@outlook.com",
+    "TURNSTILE_HOSTNAMES": "www.theworkoutwarehouse.co.za,theworkoutwarehouse.co.za"
+  }
 
   // Non-secret enquiry settings may live here instead of the dashboard, e.g.:
-  // "vars": { "ENQUIRY_PROVIDER": "resend", "ENQUIRY_TO": "hmtraining@outlook.com", "ENQUIRY_FROM": "enquiries@<verified-domain>", "TURNSTILE_HOSTNAMES": "<production-domain>" },
+  // "vars": { "ENQUIRY_PROVIDER": "resend", "ENQUIRY_TO": "hmtraining@outlook.com", "ENQUIRY_FROM": "enquiries@<verified-domain>", "TURNSTILE_HOSTNAMES": "www.theworkoutwarehouse.co.za" },
   // Secrets (RESEND_API_KEY, ENQUIRY_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY): `wrangler secret put`, never here.
 
   // Option: Cloudflare Email Sending (ENQUIRY_PROVIDER=cloudflare). Requires the sender domain to be
